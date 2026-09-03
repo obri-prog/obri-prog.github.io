@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickDraft プライバシーポリシー - Aegis Studio</title>
+    <style>
+        body { font-family: sans-serif; line-height: 1.6; margin: 0; padding: 20px; background-color: #f9f9f9; }
+        .container { max-width: 600px; margin: 0 auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        h1 { color: #333; font-size: 24px; border-bottom: 2px solid #0056b3; padding-bottom: 10px;}
+        h2 { color: #555; font-size: 18px; margin-top: 24px;}
+        p, li { color: #666; }
+        a { color: #0056b3; }
+        .updated { color: #999; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>QuickDraft プライバシーポリシー</h1>
+        <p class="updated">制定日: 2026年9月3日</p>
+
+        <p>Aegis Studio（以下「当方」）が提供する Android アプリ「QuickDraft」（以下「本アプリ」）における、
+        利用者の情報の取り扱いについて定めます。</p>
+
+        <h2>1. 収集する情報</h2>
+        <p><strong>本アプリは、利用者に関するいかなる情報も収集しません。</strong>
+        氏名、メールアドレス、電話番号、位置情報、端末識別子、連絡先、写真、
+        アプリの利用状況や操作ログ、クラッシュ情報のいずれについても、取得も送信も行いません。</p>
+
+        <h2>2. 作成された文章の取り扱い</h2>
+        <p>本アプリで作成されたメモ・原稿・その版履歴は、利用者の端末内にのみ保存されます。
+        当方を含む第三者がこれらを閲覧することはできません。
+        当方はサーバーを運用しておらず、利用者の文章が端末外へ自動的に送信されることはありません。</p>
+
+        <h2>3. ネットワーク通信</h2>
+        <p>本アプリは、機能の提供にあたりインターネット通信を行いません。
+        アカウントの登録やログインも不要です。</p>
+        <p><strong>本アプリは、インターネット接続の権限（INTERNET）そのものを要求していません。</strong>
+        Android の仕組み上、この権限を持たないアプリはネットワーク接続を確立できません。
+        文章が外部へ送信されないことは、当方の運用ではなく OS によって保証されます。</p>
+        <p>ただし、次の場合は利用者の明示的な操作により、他のアプリへデータが渡されます。</p>
+        <ul>
+            <li>「共有」「エクスポート」機能で、文章を他のアプリ（SNS、クラウドストレージ、メール等）へ送信した場合</li>
+            <li>本文中のリンクを開いた場合</li>
+        </ul>
+        <p>これらの場合、渡された先でのデータの取り扱いは、送信先アプリまたはサービスのプライバシーポリシーに従います。</p>
+
+        <h2>4. バックアップ機能</h2>
+        <p>自動バックアップを有効にした場合、利用者が選択したフォルダへ、
+        メモの内容を含むファイルが書き出されます。書き出し先の選択と管理は利用者に委ねられます。
+        当方がその内容を参照することはありません。</p>
+
+        <h2>5. アプリロック（生体認証）</h2>
+        <p>アプリロックを有効にした場合、端末に登録済みの指紋・顔・画面ロックを用いて本人確認を行います。
+        この認証は Android の標準機能を通じて端末内で完結し、
+        <strong>生体情報が本アプリに渡されることも、端末外へ送信されることもありません。</strong>
+        本アプリが受け取るのは認証の成否のみです。</p>
+
+        <h2>6. 通知</h2>
+        <p>リマインダー機能で設定された通知は、すべて端末内で生成・表示されます。
+        通知の内容が外部へ送信されることはありません。</p>
+
+        <h2>7. 広告・アクセス解析</h2>
+        <p>本アプリには、広告およびアクセス解析のライブラリを一切組み込んでいません。
+        アプリ内課金もありません。</p>
+
+        <h2>8. 本アプリが使用する権限</h2>
+        <p>本アプリおよび使用しているライブラリが要求する権限は以下のみです。
+        いずれも情報の収集や送信には使用されません。</p>
+        <ul>
+            <li><strong>通知の表示</strong>（POST_NOTIFICATIONS） - リマインダーの通知に使用します。</li>
+            <li><strong>生体認証</strong>（USE_BIOMETRIC / USE_FINGERPRINT） - アプリロックの本人確認に使用します。</li>
+            <li><strong>ネットワーク状態の参照</strong>（ACCESS_NETWORK_STATE）、<strong>端末起動時の通知受信</strong>（RECEIVE_BOOT_COMPLETED）、
+            <strong>スリープ制御</strong>（WAKE_LOCK）、<strong>フォアグラウンドサービス</strong>（FOREGROUND_SERVICE） -
+            バックアップとリマインダーの予約実行に用いる Android 標準ライブラリ（WorkManager）が必要とするものです。
+            端末の再起動をまたいで予約を保持するために使われ、通信には使用されません。</li>
+        </ul>
+
+        <h2>9. 児童のプライバシー</h2>
+        <p>本アプリは情報を一切収集しないため、年齢を問わず、利用者から個人情報を取得することはありません。</p>
+
+        <h2>10. 本ポリシーの変更</h2>
+        <p>本ポリシーを変更する場合は、本ページ上で改定内容と改定日を公表します。</p>
+
+        <h2>11. お問い合わせ</h2>
+        <p>本ポリシーまたは本アプリに関するお問い合わせは、以下までお願いいたします。</p>
+        <p>Email: <a href="mailto:aegisstudio.info@gmail.com">aegisstudio.info@gmail.com</a></p>
+
+        <p><a href="../">Aegis Studio トップへ</a></p>
+    </div>
+</body>
+</html>
