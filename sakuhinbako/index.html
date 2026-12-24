@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>さくひんばこ — 撮るだけで、小さな美術館。 | Sakuhinbako</title>
+    <meta name="description" content="子どもの絵や工作を撮るだけで「小さな美術館」に自動展示。写真フォルダを消しても残る安心設計で、LINE共有やA4印刷もかんたん。アカウント不要・無料・広告なし。">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="さくひんばこ — 撮るだけで、小さな美術館。">
+    <meta property="og:description" content="Turn kids' art into a quiet little museum. Share via poster or print in A4. Private, offline-first, and ad-free.">
+    <meta property="og:url" content="https://obri-prog.github.io/sakuhinbako/">
+    <meta property="og:image" content="https://obri-prog.github.io/sakuhinbako/assets/ogp.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" type="image/png" href="./assets/icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;600&family=Shippori+Mincho:wght@500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --wall: #F7F2E8;
+            --wall-soft: #EFE8DC;
+            --paper: #FCFBF8;
+            --line: #E2D7C5;
+            --ink: #2B2219;
+            --ink-soft: #4A3E33;
+            --muted: #736353;
+            --accent: #A67C52;
+            --accent-dark: #7A5836;
+            --btn-bg: #2B2219;
+            --btn-fg: #FCFBF8;
+            --radius-lg: 28px;
+            --radius-md: 20px;
+            --font-serif: "Shippori Mincho", "Cormorant Garamond", "Hiragino Mincho ProN", Georgia, serif;
+            --font-sans: "Inter", "Noto Sans JP", -apple-system, BlinkMacSystemFont, sans-serif;
+            --max-w: 1100px;
+        }
+
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            margin: 0;
+            background: var(--wall);
+            color: var(--ink);
+            font-family: var(--font-sans);
+            line-height: 1.8;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        a { color: inherit; text-decoration: none; }
+        img { display: block; max-width: 100%; }
+
+        .container {
+            width: 100%;
+            max-width: var(--max-w);
+            margin: 0 auto;
+            padding: 0 28px;
+        }
+
+        /* Subtle sunlit header */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(247, 242, 232, 0.84);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(226, 215, 197, 0.7);
+        }
+        .header-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 70px;
+            gap: 16px;
+        }
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .brand-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            box-shadow: 0 2px 8px rgba(43, 34, 25, 0.14);
+            border: 1px solid rgba(43, 34, 25, 0.08);
+        }
+        .brand-name {
+            font-family: var(--font-serif);
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+        }
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .lang-switch {
+            display: inline-flex;
+            padding: 3px;
+            background: rgba(43, 34, 25, 0.06);
+            border: 1px solid var(--line);
+            border-radius: 999px;
+        }
+        .lang-btn {
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            font-family: var(--font-sans);
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            padding: 5px 11px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: background 0.22s ease, color 0.22s ease;
+        }
+        .lang-btn.active {
+            background: var(--paper);
+            color: var(--ink);
+            box-shadow: 0 1px 4px rgba(43, 34, 25, 0.1);
+        }
+        .btn-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 10px 20px;
+            border-radius: 999px;
+            background: var(--btn-bg);
+            color: var(--btn-fg);
+            font-size: 13.5px;
+            font-weight: 500;
+            letter-spacing: 0.02em;
+            transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 4px 14px rgba(43, 34, 25, 0.14);
+        }
+        .btn-pill:hover {
+            transform: translateY(-1px);
+            background: #1C1610;
+            box-shadow: 0 8px 22px rgba(43, 34, 25, 0.18);
+        }
+        .btn-pill.large {
+            padding: 15px 28px;
+            font-size: 15px;
+        }
+        .btn-ghost {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 14px 22px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            background: var(--paper);
+            color: var(--ink);
+            font-size: 14.5px;
+            font-weight: 500;
+            transition: border-color 0.2s ease, transform 0.2s ease;
+        }
+        .btn-ghost:hover {
+            border-color: var(--accent);
+            transform: translateY(-1px);
+        }
+
+        /* Hero */
+        .hero {
+            position: relative;
+            padding: 76px 0 96px;
+            background:
+                radial-gradient(ellipse 70% 55% at 24% 8%, rgba(255, 252, 240, 0.85), transparent 70%),
+                linear-gradient(180deg, #F8F4EB 0%, var(--wall) 100%);
+        }
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1.08fr 0.92fr;
+            align-items: center;
+            gap: 56px;
+        }
+        .eyebrow {
+            display: inline-block;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 18px;
+        }
+        h1 {
+            margin: 0;
+            font-family: var(--font-serif);
+            font-size: clamp(36px, 4.6vw, 56px);
+            font-weight: 500;
+            line-height: 1.24;
+            letter-spacing: 0.02em;
+            color: var(--ink);
+        }
+        html[lang="en"] h1 {
+            font-family: "Cormorant Garamond", "Shippori Mincho", Georgia, serif;
+            font-size: clamp(44px, 5.2vw, 64px);
+            line-height: 1.08;
+            letter-spacing: -0.01em;
+        }
+        .hero-lead {
+            margin: 24px 0 34px;
+            font-size: 16.5px;
+            line-height: 1.9;
+            color: var(--ink-soft);
+            max-width: 500px;
+        }
+        .hero-cta-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+        }
+        .hero-meta {
+            margin-top: 22px;
+            font-size: 13px;
+            color: var(--muted);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px 18px;
+        }
+        .hero-meta span::before {
+            content: "·";
+            margin-right: 10px;
+            color: var(--accent);
+            font-weight: 700;
+        }
+        .hero-meta span:first-child::before {
+            display: none;
+        }
+        .hero-visual {
+            position: relative;
+        }
+        .visual-card {
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            border: 1px solid var(--line);
+            box-shadow: 0 28px 64px rgba(43, 34, 25, 0.12), 0 4px 16px rgba(43, 34, 25, 0.05);
+            background: var(--paper);
+        }
+        .visual-card img {
+            width: 100%;
+            height: auto;
+        }
+
+        /* Editorial manifesto */
+        .manifesto {
+            padding: 84px 0;
+            border-top: 1px solid var(--line);
+            border-bottom: 1px solid var(--line);
+            background: var(--paper);
+        }
+        .manifesto-inner {
+            max-width: 720px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        .hairline {
+            width: 44px;
+            height: 2px;
+            background: var(--accent);
+            margin: 0 auto 24px;
+        }
+        .manifesto h2 {
+            margin: 0 0 20px;
+            font-family: var(--font-serif);
+            font-size: clamp(24px, 3vw, 34px);
+            font-weight: 500;
+            line-height: 1.5;
+            letter-spacing: 0.03em;
+        }
+        html[lang="en"] .manifesto h2 {
+            font-family: "Cormorant Garamond", "Shippori Mincho", Georgia, serif;
+            font-size: clamp(30px, 3.6vw, 42px);
+            line-height: 1.24;
+        }
+        .manifesto p {
+            margin: 0;
+            font-size: 15.5px;
+            color: var(--muted);
+            line-height: 2;
+        }
+
+        /* Interactive 3-Theme Gallery Showcase */
+        .gallery-stage {
+            --g-wall-center: #F7F2E8;
+            --g-wall-edge: #E2D7C5;
+            --g-spot: rgba(255, 246, 222, 0.72);
+            --g-item-spot: rgba(255, 245, 214, 0.25);
+            --g-frame: #A67C52;
+            --g-frame-hi: #C49A6C;
+            --g-frame-lo: #7A5836;
+            --g-frame-accent: transparent;
+            --g-mat: #FDFBF6;
+            --g-plate-bg: #FBF8F1;
+            --g-plate-line: #D9CBB7;
+            --g-ink: #2B2219;
+            --g-muted: #736353;
+            --g-hairline: #D6C8B4;
+            --g-pill-bg: rgba(43, 34, 25, 0.06);
+            --g-pill-active-bg: #2B2219;
+            --g-pill-active-fg: #FCFBF8;
+
+            position: relative;
+            padding: 104px 0 112px;
+            background: radial-gradient(ellipse 85% 65% at 50% 18%, var(--g-wall-center) 0%, var(--g-wall-edge) 100%);
+            color: var(--g-ink);
+            transition: background 0.45s ease, color 0.45s ease;
+            overflow: hidden;
+        }
+        .gallery-stage::before {
+            content: "";
+            position: absolute;
+            inset: -12% -15% auto -15%;
+            height: 58%;
+            background: radial-gradient(ellipse at 50% 35%, var(--g-spot) 0%, transparent 70%);
+            pointer-events: none;
+            transition: background 0.45s ease;
+        }
+        .gallery-stage[data-theme="white"] {
+            --g-wall-center: #FCFBFA;
+            --g-wall-edge: #E9E4DC;
+            --g-spot: rgba(255, 252, 242, 0.75);
+            --g-item-spot: rgba(255, 253, 245, 0.2);
+            --g-frame: #282420;
+            --g-frame-hi: #47413B;
+            --g-frame-lo: #14110F;
+            --g-frame-accent: transparent;
+            --g-mat: #FCFBF8;
+            --g-plate-bg: #FCFBFA;
+            --g-plate-line: #DFD8CE;
+            --g-ink: #1C1917;
+            --g-muted: #6E6761;
+            --g-hairline: #DCD5CA;
+            --g-pill-bg: rgba(28, 25, 23, 0.06);
+            --g-pill-active-bg: #1C1917;
+            --g-pill-active-fg: #FAFAF9;
+        }
+        .gallery-stage[data-theme="night"] {
+            --g-wall-center: #25221E;
+            --g-wall-edge: #12100E;
+            --g-spot: rgba(255, 231, 186, 0.22);
+            --g-item-spot: rgba(255, 228, 176, 0.26);
+            --g-frame: #100E0C;
+            --g-frame-hi: #332D27;
+            --g-frame-lo: #000000;
+            --g-frame-accent: rgba(197, 165, 114, 0.65);
+            --g-mat: #F2ECE2;
+            --g-plate-bg: #1F1C19;
+            --g-plate-line: rgba(197, 165, 114, 0.42);
+            --g-ink: #F5F1EA;
+            --g-muted: #B5ABA0;
+            --g-hairline: rgba(197, 165, 114, 0.35);
+            --g-pill-bg: rgba(255, 255, 255, 0.08);
+            --g-pill-active-bg: #C5A572;
+            --g-pill-active-fg: #1B1815;
+        }
+
+        .stage-header {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            max-width: 640px;
+            margin: 0 auto 44px;
+        }
+        .stage-eyebrow {
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--g-muted);
+            margin-bottom: 12px;
+            transition: color 0.35s ease;
+        }
+        .stage-header h2 {
+            margin: 0 0 14px;
+            font-family: var(--font-serif);
+            font-size: clamp(28px, 3.6vw, 40px);
+            font-weight: 500;
+            line-height: 1.3;
+        }
+        html[lang="en"] .stage-header h2 {
+            font-family: "Cormorant Garamond", "Shippori Mincho", Georgia, serif;
+            font-size: clamp(34px, 4.2vw, 48px);
+        }
+        .stage-lead {
+            margin: 0 auto 28px;
+            font-size: 15px;
+            color: var(--g-muted);
+            transition: color 0.35s ease;
+        }
+
+        .theme-tabs {
+            display: inline-flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            padding: 6px;
+            border-radius: 999px;
+            background: var(--g-pill-bg);
+            border: 1px solid var(--g-hairline);
+            transition: background 0.35s ease, border-color 0.35s ease;
+        }
+        .theme-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: none;
+            background: transparent;
+            color: var(--g-ink);
+            font-family: var(--font-sans);
+            font-size: 13.5px;
+            font-weight: 500;
+            padding: 10px 18px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: background 0.25s ease, color 0.25s ease, transform 0.2s ease;
+        }
+        .theme-tab:hover { transform: translateY(-1px); }
+        .theme-tab.active {
+            background: var(--g-pill-active-bg);
+            color: var(--g-pill-active-fg);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+        }
+        .swatch {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: 1px solid rgba(0, 0, 0, 0.18);
+            flex-shrink: 0;
+        }
+
+        .exhibit-wall {
+            position: relative;
+            z-index: 2;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 36px;
+            max-width: 920px;
+            margin: 0 auto;
+            align-items: end;
+        }
+        .exhibit-item {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .exhibit-item::before {
+            content: "";
+            position: absolute;
+            top: -42px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 118%;
+            height: 200px;
+            background: radial-gradient(ellipse at 50% 35%, var(--g-item-spot), transparent 68%);
+            pointer-events: none;
+            transition: background 0.45s ease;
+        }
+        .museum-frame {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            padding: 10px;
+            background: var(--g-frame);
+            box-shadow:
+                inset 1.5px 1.5px 0 var(--g-frame-hi),
+                inset -1.5px -1.5px 0 var(--g-frame-lo),
+                0 0 0 1px var(--g-frame-accent),
+                0 18px 34px rgba(0, 0, 0, 0.22),
+                0 4px 10px rgba(0, 0, 0, 0.12);
+            transition: background 0.4s ease, box-shadow 0.4s ease, transform 0.35s ease;
+        }
+        .exhibit-item:hover .museum-frame {
+            transform: translateY(-4px);
+        }
+        .exhibit-item.hero-piece .museum-frame {
+            padding: 12px;
+        }
+        .museum-mat {
+            width: 100%;
+            height: 100%;
+            background: var(--g-mat);
+            padding: 15%;
+            box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+            transition: background 0.4s ease;
+        }
+        .museum-window {
+            width: 100%;
+            height: 100%;
+            background: #FAF8F4;
+            box-shadow:
+                inset 2px 2px 3px rgba(43, 34, 25, 0.14),
+                inset -1px -1px 0 rgba(255, 255, 255, 0.85);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8%;
+        }
+        .museum-plaque {
+            margin-top: 18px;
+            width: 82%;
+            padding: 12px 14px;
+            background: var(--g-plate-bg);
+            border: 1px solid var(--g-plate-line);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            transition: background 0.4s ease, border-color 0.4s ease;
+        }
+        .plaque-title {
+            font-family: var(--font-serif);
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--g-ink);
+            margin-bottom: 2px;
+            transition: color 0.35s ease;
+        }
+        .plaque-meta {
+            font-size: 11.5px;
+            color: var(--g-muted);
+            letter-spacing: 0.04em;
+            transition: color 0.35s ease;
+        }
+
+        /* Alternating Features */
+        .features {
+            padding: 108px 0;
+            background: var(--wall);
+        }
+        .feature-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 64px;
+            align-items: center;
+        }
+        .feature-row + .feature-row {
+            margin-top: 112px;
+        }
+        .feature-copy h3 {
+            margin: 0 0 18px;
+            font-family: var(--font-serif);
+            font-size: clamp(26px, 3.2vw, 36px);
+            font-weight: 500;
+            line-height: 1.38;
+        }
+        html[lang="en"] .feature-copy h3 {
+            font-family: "Cormorant Garamond", "Shippori Mincho", Georgia, serif;
+            font-size: clamp(32px, 3.8vw, 44px);
+            line-height: 1.15;
+        }
+        .feature-copy p {
+            margin: 0 0 24px;
+            font-size: 15.5px;
+            color: var(--ink-soft);
+            line-height: 1.9;
+        }
+        .feature-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            border-top: 1px solid var(--line);
+        }
+        .feature-list li {
+            padding: 13px 0;
+            border-bottom: 1px solid var(--line);
+            font-size: 14.5px;
+            color: var(--ink);
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+        }
+        .feature-list li::before {
+            content: "—";
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        /* Promises strip */
+        .promises {
+            padding: 84px 0;
+            background: var(--paper);
+            border-top: 1px solid var(--line);
+            border-bottom: 1px solid var(--line);
+        }
+        .promises-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 28px;
+        }
+        .promise-card {
+            padding-top: 16px;
+            border-top: 1px solid var(--line);
+        }
+        .promise-num {
+            font-family: "Cormorant Garamond", Georgia, serif;
+            font-size: 15px;
+            font-style: italic;
+            color: var(--accent);
+            margin-bottom: 10px;
+        }
+        .promise-title {
+            font-family: var(--font-serif);
+            font-size: 17px;
+            font-weight: 600;
+            margin: 0 0 8px;
+        }
+        .promise-desc {
+            margin: 0;
+            font-size: 13.5px;
+            color: var(--muted);
+            line-height: 1.75;
+        }
+
+        /* Closing CTA */
+        .closing {
+            padding: 104px 0 96px;
+            text-align: center;
+            background:
+                radial-gradient(ellipse 65% 60% at 50% 100%, rgba(255, 251, 240, 0.9), transparent 70%),
+                var(--wall);
+        }
+        .closing-icon {
+            width: 72px;
+            height: 72px;
+            border-radius: 18px;
+            margin: 0 auto 24px;
+            box-shadow: 0 12px 28px rgba(43, 34, 25, 0.14);
+            border: 1px solid rgba(43, 34, 25, 0.08);
+        }
+        .closing h2 {
+            margin: 0 0 14px;
+            font-family: var(--font-serif);
+            font-size: clamp(28px, 3.6vw, 42px);
+            font-weight: 500;
+            line-height: 1.35;
+        }
+        html[lang="en"] .closing h2 {
+            font-family: "Cormorant Garamond", "Shippori Mincho", Georgia, serif;
+            font-size: clamp(34px, 4.2vw, 48px);
+        }
+        .closing p {
+            margin: 0 auto 30px;
+            max-width: 480px;
+            font-size: 15px;
+            color: var(--muted);
+        }
+
+        /* Footer */
+        footer {
+            padding: 36px 0 48px;
+            border-top: 1px solid var(--line);
+            background: var(--wall);
+            font-size: 13px;
+            color: var(--muted);
+        }
+        .footer-inner {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+        .footer-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 22px;
+        }
+        .footer-links a:hover {
+            color: var(--ink);
+            text-decoration: underline;
+            text-underline-offset: 4px;
+        }
+
+        /* Subtle scroll reveal */
+        .reveal {
+            opacity: 0;
+            transform: translateY(18px);
+            transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (max-width: 900px) {
+            .hero { padding: 48px 0 68px; }
+            .hero-grid,
+            .feature-row {
+                grid-template-columns: 1fr;
+                gap: 36px;
+            }
+            .feature-row.reverse .feature-copy { order: 1; }
+            .feature-row.reverse .feature-media { order: 2; }
+            .exhibit-wall {
+                grid-template-columns: 1fr;
+                max-width: 320px;
+                gap: 44px;
+            }
+            .promises-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        @media (max-width: 560px) {
+            .container { padding: 0 20px; }
+            .header-inner .btn-pill { display: none; }
+            .promises-grid { grid-template-columns: 1fr; }
+            .theme-tabs { border-radius: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container header-inner">
+        <a href="#" class="brand">
+            <img src="./assets/icon.png" alt="Sakuhinbako" class="brand-icon">
+            <span class="brand-name" data-i18n="brand">さくひんばこ</span>
+        </a>
+        <div class="header-actions">
+            <div class="lang-switch" role="group" aria-label="Language">
+                <button type="button" class="lang-btn active" data-set-lang="ja">JA</button>
+                <button type="button" class="lang-btn" data-set-lang="en">EN</button>
+            </div>
+            <a href="https://play.google.com/store/apps/details?id=com.sakuhinbako.app" target="_blank" rel="noopener noreferrer" class="btn-pill">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.6 2.3c-.4.4-.6 1-.6 1.8v15.8c0 .8.2 1.4.6 1.8l.1.1 8.9-8.9v-.2L3.7 2.2l-.1.1zm11.9 11.9-3-3v-.2l3-3 .1.1 3.5 2c1 .6 1 1.5 0 2.1l-3.5 2-.1-.1zM15.6 14.3l-3.1-3.1-9 9c.3.4.9.4 1.6 0l10.5-5.9zm0-4.6L5.1 3.8c-.7-.4-1.3-.3-1.6 0l9 9 3.1-3.1z"/></svg>
+                <span>Google Play</span>
+            </a>
+        </div>
+    </div>
+</header>
+
+<main>
+    <!-- Hero -->
+    <section class="hero">
+        <div class="container hero-grid">
+            <div class="reveal is-visible">
+                <span class="eyebrow" data-i18n="hero_eyebrow">ANDROID APP · PRIVATE &amp; OFFLINE</span>
+                <h1 data-i18n-html="hero_title">撮るだけで、<br>小さな美術館。</h1>
+                <p class="hero-lead" data-i18n="hero_lead">
+                    保育園や学校から持ち帰る、たくさんの絵と工作。スマホでさっと撮るだけで、毎月自動で額縁に並びます。写真フォルダを消しても残る、家族のための静かな作品アーカイブ。
+                </p>
+                <div class="hero-cta-row">
+                    <a href="https://play.google.com/store/apps/details?id=com.sakuhinbako.app" target="_blank" rel="noopener noreferrer" class="btn-pill large">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.6 2.3c-.4.4-.6 1-.6 1.8v15.8c0 .8.2 1.4.6 1.8l.1.1 8.9-8.9v-.2L3.7 2.2l-.1.1zm11.9 11.9-3-3v-.2l3-3 .1.1 3.5 2c1 .6 1 1.5 0 2.1l-3.5 2-.1-.1zM15.6 14.3l-3.1-3.1-9 9c.3.4.9.4 1.6 0l10.5-5.9zm0-4.6L5.1 3.8c-.7-.4-1.3-.3-1.6 0l9 9 3.1-3.1z"/></svg>
+                        <span data-i18n="cta_play">Google Play で手に入れる</span>
+                    </a>
+                    <a href="#themes" class="btn-ghost" data-i18n="cta_preview">展示室を試してみる ↓</a>
+                </div>
+                <div class="hero-meta">
+                    <span data-i18n="meta_free">完全無料・広告なし</span>
+                    <span data-i18n="meta_nologin">アカウント登録不要</span>
+                    <span data-i18n="meta_offline">オフライン完結</span>
+                </div>
+            </div>
+            <div class="hero-visual reveal is-visible">
+                <div class="visual-card">
+                    <img src="./assets/hero-museum.jpg" alt="Sakuhinbako little museum preview">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Story / Manifesto -->
+    <section class="manifesto">
+        <div class="container manifesto-inner reveal">
+            <div class="hairline"></div>
+            <h2 data-i18n-html="story_title">捨てるのは寂しいけれど、しまい切れない。<br>写真フォルダは、子どもの笑顔だけで残したい。</h2>
+            <p data-i18n="story_body">
+                さくひんばこは、片づけの罪悪感を「飾るよろこび」に変えるアプリです。面倒なログインも、写真加工の手間もいりません。撮ったその瞬間から、あなたのお子さまだけの小さな個展がひらきます。
+            </p>
+        </div>
+    </section>
+
+    <!-- Interactive 3-Theme Gallery Showcase -->
+    <section id="themes" class="gallery-stage" data-theme="atelier">
+        <div class="container">
+            <div class="stage-header reveal">
+                <div class="stage-eyebrow" data-i18n="themes_eyebrow">INTERACTIVE PREVIEW · 3 GALLERY THEMES</div>
+                <h2 data-i18n="themes_title">気分で選べる、3つの展示室。</h2>
+                <p class="stage-lead" data-i18n="themes_lead">下のボタンで、実際のアプリと同じ展示室の雰囲気を切り替えられます。選んだテーマは共有ポスターやA4印刷にもそのまま反映されます。</p>
+                <div class="theme-tabs" role="tablist" aria-label="Gallery Themes">
+                    <button type="button" class="theme-tab active" data-select-theme="atelier" role="tab" aria-selected="true">
+                        <span class="swatch" style="background:#A67C52;"></span>
+                        <span data-i18n="theme_atelier">木漏れ日のアトリエ</span>
+                    </button>
+                    <button type="button" class="theme-tab" data-select-theme="white" role="tab" aria-selected="false">
+                        <span class="swatch" style="background:#F5F2EC;"></span>
+                        <span data-i18n="theme_white">ホワイトギャラリー</span>
+                    </button>
+                    <button type="button" class="theme-tab" data-select-theme="night" role="tab" aria-selected="false">
+                        <span class="swatch" style="background:#1E1B18; border-color:#C5A572;"></span>
+                        <span data-i18n="theme_night">夜の美術館</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="exhibit-wall reveal">
+                <!-- Left small artwork -->
+                <div class="exhibit-item">
+                    <div class="museum-frame">
+                        <div class="museum-mat">
+                            <div class="museum-window">
+                                <svg viewBox="0 0 120 120" width="100%" height="100%" aria-hidden="true">
+                                    <circle cx="60" cy="60" r="24" fill="#F2B84B"/>
+                                    <g stroke="#E39A2D" stroke-width="4.5" stroke-linecap="round">
+                                        <line x1="60" y1="16" x2="60" y2="27"/>
+                                        <line x1="60" y1="93" x2="60" y2="104"/>
+                                        <line x1="16" y1="60" x2="27" y2="60"/>
+                                        <line x1="93" y1="60" x2="104" y2="60"/>
+                                        <line x1="29" y1="29" x2="37" y2="37"/>
+                                        <line x1="83" y1="83" x2="91" y2="91"/>
+                                        <line x1="91" y1="29" x2="83" y2="37"/>
+                                        <line x1="37" y1="83" x2="29" y2="91"/>
+                                    </g>
+                                    <circle cx="52" cy="56" r="2.6" fill="#4A3828"/>
+                                    <circle cx="68" cy="56" r="2.6" fill="#4A3828"/>
+                                    <path d="M51 66 Q60 74 69 66" fill="none" stroke="#4A3828" stroke-width="2.6" stroke-linecap="round"/>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="museum-plaque">
+                        <div class="plaque-title" data-i18n="art1_title">にこにこ太陽</div>
+                        <div class="plaque-meta" data-i18n="art1_meta">4歳2ヶ月</div>
+                    </div>
+                </div>
+
+                <!-- Center hero artwork -->
+                <div class="exhibit-item hero-piece">
+                    <div class="museum-frame">
+                        <div class="museum-mat">
+                            <div class="museum-window">
+                                <svg viewBox="0 0 140 140" width="100%" height="100%" aria-hidden="true">
+                                    <path d="M70 72 C70 96 68 112 68 124" stroke="#5E9E6E" stroke-width="5" stroke-linecap="round" fill="none"/>
+                                    <path d="M69 98 C52 94 46 84 48 78 C58 78 66 86 69 98 Z" fill="#77B887"/>
+                                    <path d="M70 105 C86 100 94 90 92 84 C82 84 74 92 70 105 Z" fill="#77B887"/>
+                                    <circle cx="70" cy="38" r="15" fill="#E87A96"/>
+                                    <circle cx="91" cy="52" r="15" fill="#EE8CA5"/>
+                                    <circle cx="83" cy="74" r="15" fill="#E87A96"/>
+                                    <circle cx="57" cy="74" r="15" fill="#EE8CA5"/>
+                                    <circle cx="49" cy="52" r="15" fill="#E87A96"/>
+                                    <circle cx="70" cy="57" r="13" fill="#F2B84B"/>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="museum-plaque">
+                        <div class="plaque-title" data-i18n="art2_title">母の日のお花</div>
+                        <div class="plaque-meta" data-i18n="art2_meta">4歳3ヶ月 ・ 2026年12月</div>
+                    </div>
+                </div>
+
+                <!-- Right small artwork -->
+                <div class="exhibit-item">
+                    <div class="museum-frame">
+                        <div class="museum-mat">
+                            <div class="museum-window">
+                                <svg viewBox="0 0 120 120" width="100%" height="100%" aria-hidden="true">
+                                    <path d="M22 96 Q60 88 98 96" stroke="#7B9B7E" stroke-width="5" stroke-linecap="round" fill="none"/>
+                                    <rect x="34" y="56" width="52" height="38" rx="2" fill="#F3E5CE" stroke="#5A4A3D" stroke-width="3.2"/>
+                                    <polygon points="26,58 60,28 94,58" fill="#D46D52" stroke="#5A4A3D" stroke-width="3.2" stroke-linejoin="round"/>
+                                    <rect x="52" y="70" width="16" height="24" rx="1.5" fill="#A67C52"/>
+                                    <rect x="72" y="64" width="10" height="10" rx="1" fill="#89B4C4" stroke="#5A4A3D" stroke-width="2"/>
+                                    <circle cx="90" cy="30" r="8" fill="#F2B84B"/>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="museum-plaque">
+                        <div class="plaque-title" data-i18n="art3_title">わたしのおうち</div>
+                        <div class="plaque-meta" data-i18n="art3_meta">4歳3ヶ月</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features -->
+    <section class="features">
+        <div class="container">
+            <!-- Feature 1: Share & Print -->
+            <div class="feature-row reveal">
+                <div class="feature-media">
+                    <div class="visual-card">
+                        <img src="./assets/share-print.jpg" alt="Share museum poster and print in A4">
+                    </div>
+                </div>
+                <div class="feature-copy">
+                    <span class="eyebrow" data-i18n="f1_eyebrow">SHARE &amp; PRINT</span>
+                    <h3 data-i18n-html="f1_title">LINEでじいじ・ばあばへ。<br>そのままA4印刷も。</h3>
+                    <p data-i18n="f1_body">
+                        「今月の小さな美術館」を1枚の美しい9:16ポスター画像にして、いつものLINEやメッセージアプリで家族に届けられます。おじいちゃん・おばあちゃん側に専用アプリの登録やログインはいりません。
+                    </p>
+                    <ul class="feature-list">
+                        <li data-i18n="f1_li1">LINE・Instagramストーリーズにぴったり収まる9:16ポスター出力</li>
+                        <li data-i18n="f1_li2">自宅プリンターや「PDFとして保存」でコンビニ印刷（A4額装／全面）</li>
+                        <li data-i18n="f1_li3">夜の美術館テーマでは、インクを節約できる白背景印刷モードを搭載</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Feature 2: Private & Clean -->
+            <div class="feature-row reverse reveal">
+                <div class="feature-copy">
+                    <span class="eyebrow" data-i18n="f2_eyebrow">PRIVATE &amp; CLUTTER-FREE</span>
+                    <h3 data-i18n-html="f2_title">写真フォルダを消しても、<br>美術館はそのまま残る。</h3>
+                    <p data-i18n="f2_body">
+                        作品はスマホの写真フォルダとは別のアプリ専用領域に保存。Googleフォトから画用紙や工作の写真を消しても、さくひんばこの記録は一切壊れません。気になる工作だけ、あとから1タップで背景を消すこともできます。
+                    </p>
+                    <ul class="feature-list">
+                        <li data-i18n="f2_li1">カメラ撮影・写真から最大20枚をまとめて取り込み（初回から完全オフライン）</li>
+                        <li data-i18n="f2_li2">誕生日と制作年月から「4歳3ヶ月」などの年齢と年度を自動整理</li>
+                        <li data-i18n="f2_li3">機種変更時も安心。すべての作品・メモ・日付を無料ZIPで一括書き出し</li>
+                    </ul>
+                </div>
+                <div class="feature-media">
+                    <div class="visual-card">
+                        <img src="./assets/home-archive.jpg" alt="Clean home archive screen">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Promises -->
+    <section class="promises">
+        <div class="container">
+            <div class="promises-grid reveal">
+                <div class="promise-card">
+                    <div class="promise-num">01</div>
+                    <h4 class="promise-title" data-i18n="p1_title">完全無料・広告なし</h4>
+                    <p class="promise-desc" data-i18n="p1_desc">作品を鑑賞する静かな時間を、バナー広告やポップアップで邪魔しません。</p>
+                </div>
+                <div class="promise-card">
+                    <div class="promise-num">02</div>
+                    <h4 class="promise-title" data-i18n="p2_title">アカウント登録不要</h4>
+                    <p class="promise-desc" data-i18n="p2_desc">メールアドレスもログインも不要。子どもの写真や名前を外部サーバーへ送りません。</p>
+                </div>
+                <div class="promise-card">
+                    <div class="promise-num">03</div>
+                    <h4 class="promise-title" data-i18n="p3_title">兄弟・姉妹もまとめて</h4>
+                    <p class="promise-desc" data-i18n="p3_desc">お子さまを何人でも登録可能。カラータブで1タップ切替、過去月の展示も巡回できます。</p>
+                </div>
+                <div class="promise-card">
+                    <div class="promise-num">04</div>
+                    <h4 class="promise-title" data-i18n="p4_title">データはあなたのもの</h4>
+                    <p class="promise-desc" data-i18n="p4_desc">すべての画像とメモ一覧をいつでも標準ZIPファイルで書き出して手元に保管できます。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Closing CTA -->
+    <section class="closing">
+        <div class="container reveal">
+            <img src="./assets/icon.png" alt="Sakuhinbako icon" class="closing-icon">
+            <h2 data-i18n="closing_title">今日の一枚から、小さな美術館を。</h2>
+            <p data-i18n="closing_body">アカウント登録はいりません。入れたその日から、お子さまの作品を静かに残せます。</p>
+            <a href="https://play.google.com/store/apps/details?id=com.sakuhinbako.app" target="_blank" rel="noopener noreferrer" class="btn-pill large">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.6 2.3c-.4.4-.6 1-.6 1.8v15.8c0 .8.2 1.4.6 1.8l.1.1 8.9-8.9v-.2L3.7 2.2l-.1.1zm11.9 11.9-3-3v-.2l3-3 .1.1 3.5 2c1 .6 1 1.5 0 2.1l-3.5 2-.1-.1zM15.6 14.3l-3.1-3.1-9 9c.3.4.9.4 1.6 0l10.5-5.9zm0-4.6L5.1 3.8c-.7-.4-1.3-.3-1.6 0l9 9 3.1-3.1z"/></svg>
+                <span data-i18n="cta_play">Google Play で手に入れる</span>
+            </a>
+        </div>
+    </section>
+</main>
+
+<footer>
+    <div class="container footer-inner">
+        <div>© 2026 Aegis Studio · Sakuhinbako</div>
+        <div class="footer-links">
+            <a href="./privacy.html" data-i18n="footer_privacy">プライバシーポリシー</a>
+            <a href="mailto:aegisstudio.info@gmail.com" data-i18n="footer_contact">お問い合わせ</a>
+            <a href="../index.html">Aegis Studio</a>
+        </div>
+    </div>
+</footer>
+
+<script>
+    const DICT = {
+        ja: {
+            _title: "さくひんばこ — 撮るだけで、小さな美術館。",
+            brand: "さくひんばこ",
+            hero_eyebrow: "ANDROID APP · PRIVATE & OFFLINE",
+            hero_title: "撮るだけで、<br>小さな美術館。",
+            hero_lead: "保育園や学校から持ち帰る、たくさんの絵と工作。スマホでさっと撮るだけで、毎月自動で額縁に並びます。写真フォルダを消しても残る、家族のための静かな作品アーカイブ。",
+            cta_play: "Google Play で手に入れる",
+            cta_preview: "展示室を試してみる ↓",
+            meta_free: "完全無料・広告なし",
+            meta_nologin: "アカウント登録不要",
+            meta_offline: "オフライン完結",
+            story_title: "捨てるのは寂しいけれど、しまい切れない。<br>写真フォルダは、子どもの笑顔だけで残したい。",
+            story_body: "さくひんばこは、片づけの罪悪感を「飾るよろこび」に変えるアプリです。面倒なログインも、写真加工の手間もいりません。撮ったその瞬間から、あなたのお子さまだけの小さな個展がひらきます。",
+            themes_eyebrow: "INTERACTIVE PREVIEW · 3 GALLERY THEMES",
+            themes_title: "気分で選べる、3つの展示室。",
+            themes_lead: "下のボタンで、実際のアプリと同じ展示室の雰囲気を切り替えられます。選んだテーマは共有ポスターやA4印刷にもそのまま反映されます。",
+            theme_atelier: "木漏れ日のアトリエ",
+            theme_white: "ホワイトギャラリー",
+            theme_night: "夜の美術館",
+            art1_title: "にこにこ太陽",
+            art1_meta: "4歳2ヶ月",
+            art2_title: "母の日のお花",
+            art2_meta: "4歳3ヶ月 ・ 2026年12月",
+            art3_title: "わたしのおうち",
+            art3_meta: "4歳3ヶ月",
+            f1_eyebrow: "SHARE & PRINT",
+            f1_title: "LINEでじいじ・ばあばへ。<br>そのままA4印刷も。",
+            f1_body: "「今月の小さな美術館」を1枚の美しい9:16ポスター画像にして、いつものLINEやメッセージアプリで家族に届けられます。おじいちゃん・おばあちゃん側に専用アプリの登録やログインはいりません。",
+            f1_li1: "LINE・Instagramストーリーズにぴったり収まる9:16ポスター出力",
+            f1_li2: "自宅プリンターや「PDFとして保存」でコンビニ印刷（A4額装／全面）",
+            f1_li3: "夜の美術館テーマでは、インクを節約できる白背景印刷モードを搭載",
+            f2_eyebrow: "PRIVATE & CLUTTER-FREE",
+            f2_title: "写真フォルダを消しても、<br>美術館はそのまま残る。",
+            f2_body: "作品はスマホの写真フォルダとは別のアプリ専用領域に保存。Googleフォトから画用紙や工作の写真を消しても、さくひんばこの記録は一切壊れません。気になる工作だけ、あとから1タップで背景を消すこともできます。",
+            f2_li1: "カメラ撮影・写真から最大20枚をまとめて取り込み（初回から完全オフライン）",
+            f2_li2: "誕生日と制作年月から「4歳3ヶ月」などの年齢と年度を自動整理",
+            f2_li3: "機種変更時も安心。すべての作品・メモ・日付を無料ZIPで一括書き出し",
+            p1_title: "完全無料・広告なし",
+            p1_desc: "作品を鑑賞する静かな時間を、バナー広告やポップアップで邪魔しません。",
+            p2_title: "アカウント登録不要",
+            p2_desc: "メールアドレスもログインも不要。子どもの写真や名前を外部サーバーへ送りません。",
+            p3_title: "兄弟・姉妹もまとめて",
+            p3_desc: "お子さまを何人でも登録可能。カラータブで1タップ切替、過去月の展示も巡回できます。",
+            p4_title: "データはあなたのもの",
+            p4_desc: "すべての画像とメモ一覧をいつでも標準ZIPファイルで書き出して手元に保管できます。",
+            closing_title: "今日の一枚から、小さな美術館を。",
+            closing_body: "アカウント登録はいりません。入れたその日から、お子さまの作品を静かに残せます。",
+            footer_privacy: "プライバシーポリシー",
+            footer_contact: "お問い合わせ"
+        },
+        en: {
+            _title: "Sakuhinbako — Turn kids' art into a quiet little museum.",
+            brand: "Sakuhinbako",
+            hero_eyebrow: "ANDROID APP · PRIVATE & OFFLINE",
+            hero_title: "Turn kids’ art into<br>a quiet little museum.",
+            hero_lead: "Drawings, paintings, and crafts pile up fast. Snap a photo and Sakuhinbako automatically frames them into a monthly exhibition—stored privately on your device so your camera roll stays clean.",
+            cta_play: "Get it on Google Play",
+            cta_preview: "Try the gallery themes ↓",
+            meta_free: "Free & Ad-free",
+            meta_nologin: "No Account Needed",
+            meta_offline: "100% Offline-First",
+            story_title: "Too precious to throw away, too many to keep.<br>Keep your camera roll for their smiles.",
+            story_body: "Sakuhinbako turns the guilt of decluttering into the quiet joy of curating. No sign-ups, no tedious editing—every drawing you capture becomes part of your child's own monthly solo exhibition.",
+            themes_eyebrow: "INTERACTIVE PREVIEW · 3 GALLERY THEMES",
+            themes_title: "Three curated rooms to match the mood.",
+            themes_lead: "Switch rooms below to preview the real in-app themes. Your chosen style carries seamlessly into shareable posters and A4 printouts.",
+            theme_atelier: "Sunlit Atelier",
+            theme_white: "White Gallery",
+            theme_night: "Night Museum",
+            art1_title: "Smiling Sun",
+            art1_meta: "4 yrs 2 mos",
+            art2_title: "Flower for Mom",
+            art2_meta: "4 yrs 3 mos · Dec 2026",
+            art3_title: "My Little House",
+            art3_meta: "4 yrs 3 mos",
+            f1_eyebrow: "SHARE & PRINT",
+            f1_title: "Share posters with family,<br>or print cleanly in A4.",
+            f1_body: "Export your monthly museum as a crisp 9:16 gallery poster and send it straight to grandparents via your favorite messaging app—no account or app download required on their end.",
+            f1_li1: "High-resolution 9:16 posters sized cleanly for messaging & Stories",
+            f1_li2: "Direct home printing or Save as A4 PDF for local print shops",
+            f1_li3: "Ink-saving white-wall print mode for the Night Museum theme",
+            f2_eyebrow: "PRIVATE & CLUTTER-FREE",
+            f2_title: "Clear your camera roll.<br>Your museum stays intact.",
+            f2_body: "Artworks live in private on-device storage separate from your photo library, so deleting clutter from Google Photos never breaks your archive. Need a cleaner cutout for a 3D craft? Remove the background in one tap anytime.",
+            f2_li1: "Snap manually or batch-import up to 20 photos at once, fully offline",
+            f2_li2: "Automatic age labels & customizable school year start month",
+            f2_li3: "Free full ZIP export with all images, notes, and dates included",
+            p1_title: "Free & Ad-Free",
+            p1_desc: "A calm space built for appreciating art—never interrupted by banners or pop-ups.",
+            p2_title: "No Login Required",
+            p2_desc: "No email, no cloud lock-in. Your child's photos and names never leave your device.",
+            p3_title: "Built for Siblings",
+            p3_desc: "Add as many children as you need, switch in one tap, and browse past monthly exhibits.",
+            p4_title: "Your Data Is Yours",
+            p4_desc: "Export your entire archive as a standard ZIP file anytime for peace of mind.",
+            closing_title: "Start your little museum today.",
+            closing_body: "No account required. Preserve your child's creativity with calm, effortless craft.",
+            footer_privacy: "Privacy Policy",
+            footer_contact: "Contact"
+        }
+    };
+
+    function applyLang(lang) {
+        const safe = lang === "en" ? "en" : "ja";
+        const table = DICT[safe];
+        document.documentElement.lang = safe;
+        document.title = table._title;
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+            const key = el.getAttribute("data-i18n");
+            if (table[key] !== undefined) el.textContent = table[key];
+        });
+        document.querySelectorAll("[data-i18n-html]").forEach((el) => {
+            const key = el.getAttribute("data-i18n-html");
+            if (table[key] !== undefined) el.innerHTML = table[key];
+        });
+        document.querySelectorAll("[data-set-lang]").forEach((btn) => {
+            btn.classList.toggle("active", btn.getAttribute("data-set-lang") === safe);
+        });
+        try { localStorage.setItem("sakuhinbako_lang", safe); } catch (e) {}
+    }
+
+    // Detect initial language: ?lang=en/ja > localStorage > navigator.language
+    const params = new URLSearchParams(window.location.search);
+    const urlLang = params.get("lang");
+    let savedLang = null;
+    try { savedLang = localStorage.getItem("sakuhinbako_lang"); } catch (e) {}
+    const browserLang = (navigator.language || "ja").toLowerCase().startsWith("ja") ? "ja" : "en";
+    applyLang(urlLang || savedLang || browserLang);
+
+    document.querySelectorAll("[data-set-lang]").forEach((btn) => {
+        btn.addEventListener("click", () => applyLang(btn.getAttribute("data-set-lang")));
+    });
+
+    // Interactive 3-theme switcher
+    const stage = document.getElementById("themes");
+    document.querySelectorAll("[data-select-theme]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const theme = btn.getAttribute("data-select-theme");
+            stage.setAttribute("data-theme", theme);
+            document.querySelectorAll("[data-select-theme]").forEach((b) => {
+                const isActive = b === btn;
+                b.classList.toggle("active", isActive);
+                b.setAttribute("aria-selected", String(isActive));
+            });
+        });
+    });
+
+    // Subtle scroll reveal
+    if ("IntersectionObserver" in window) {
+        const io = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add("is-visible");
+                    io.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.12 });
+        document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+    } else {
+        document.querySelectorAll(".reveal").forEach((el) => el.classList.add("is-visible"));
+    }
+</script>
+</body>
+</html>
