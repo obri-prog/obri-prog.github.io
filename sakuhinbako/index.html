@@ -14,7 +14,7 @@
     <link rel="icon" type="image/png" href="./assets/icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;600&family=Shippori+Mincho:wght@500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;600&family=Shippori+Mincho:wght@500;600&display=swap" rel="stylesheet">
     <style>
         :root {
             --wall: #F7F2E8;
@@ -25,14 +25,13 @@
             --ink-soft: #4A3E33;
             --muted: #736353;
             --accent: #A67C52;
-            --accent-dark: #7A5836;
             --btn-bg: #2B2219;
             --btn-fg: #FCFBF8;
             --radius-lg: 28px;
-            --radius-md: 20px;
             --font-serif: "Shippori Mincho", "Cormorant Garamond", "Hiragino Mincho ProN", Georgia, serif;
+            --font-display: "Cormorant Garamond", "Shippori Mincho", Georgia, serif;
             --font-sans: "Inter", "Noto Sans JP", -apple-system, BlinkMacSystemFont, sans-serif;
-            --max-w: 1100px;
+            --max-w: 1120px;
         }
 
         * { box-sizing: border-box; }
@@ -44,7 +43,7 @@
             font-family: var(--font-sans);
             line-height: 1.8;
             -webkit-font-smoothing: antialiased;
-            overflow-x: hidden;
+            overflow-x: clip;
         }
 
         a { color: inherit; text-decoration: none; }
@@ -57,12 +56,32 @@
             padding: 0 28px;
         }
 
-        /* Subtle sunlit header */
+        /* Top Scroll Progress Hairline */
+        .scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            z-index: 100;
+            background: rgba(166, 124, 82, 0.14);
+            pointer-events: none;
+        }
+        .scroll-progress-bar {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #A67C52, #C5A572);
+            transform-origin: left center;
+            transform: scaleX(0);
+            will-change: transform;
+        }
+
+        /* Header */
         header {
             position: sticky;
             top: 0;
-            z-index: 50;
-            background: rgba(247, 242, 232, 0.84);
+            z-index: 60;
+            background: rgba(247, 242, 232, 0.82);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
             border-bottom: 1px solid rgba(226, 215, 197, 0.7);
@@ -134,13 +153,13 @@
             font-size: 13.5px;
             font-weight: 500;
             letter-spacing: 0.02em;
-            transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+            transition: transform 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
             box-shadow: 0 4px 14px rgba(43, 34, 25, 0.14);
         }
         .btn-pill:hover {
-            transform: translateY(-1px);
+            transform: translateY(-2px);
             background: #1C1610;
-            box-shadow: 0 8px 22px rgba(43, 34, 25, 0.18);
+            box-shadow: 0 10px 26px rgba(43, 34, 25, 0.2);
         }
         .btn-pill.large {
             padding: 15px 28px;
@@ -157,26 +176,50 @@
             color: var(--ink);
             font-size: 14.5px;
             font-weight: 500;
-            transition: border-color 0.2s ease, transform 0.2s ease;
+            transition: border-color 0.22s ease, transform 0.22s ease;
         }
         .btn-ghost:hover {
             border-color: var(--accent);
-            transform: translateY(-1px);
+            transform: translateY(-2px);
         }
 
-        /* Hero */
+        /* =========================================================
+           1. HERO — 3D Spatial Depth & Scroll-Driven Parallax
+           ========================================================= */
         .hero {
             position: relative;
-            padding: 76px 0 96px;
+            padding: 72px 0 108px;
             background:
-                radial-gradient(ellipse 70% 55% at 24% 8%, rgba(255, 252, 240, 0.85), transparent 70%),
+                radial-gradient(ellipse 70% 55% at 24% 8%, rgba(255, 252, 240, 0.9), transparent 70%),
                 linear-gradient(180deg, #F8F4EB 0%, var(--wall) 100%);
+            overflow: hidden;
+        }
+        .hero-bg-word {
+            position: absolute;
+            top: 4%;
+            left: -2%;
+            font-family: var(--font-display);
+            font-style: italic;
+            font-size: clamp(110px, 16vw, 230px);
+            line-height: 1;
+            color: rgba(166, 124, 82, 0.065);
+            white-space: nowrap;
+            pointer-events: none;
+            user-select: none;
+            will-change: transform;
         }
         .hero-grid {
+            position: relative;
+            z-index: 2;
             display: grid;
-            grid-template-columns: 1.08fr 0.92fr;
+            grid-template-columns: 1.04fr 0.96fr;
             align-items: center;
             gap: 56px;
+        }
+        .hero-copy {
+            position: relative;
+            z-index: 4;
+            will-change: transform, opacity;
         }
         .eyebrow {
             display: inline-block;
@@ -197,9 +240,9 @@
             color: var(--ink);
         }
         html[lang="en"] h1 {
-            font-family: "Cormorant Garamond", "Shippori Mincho", Georgia, serif;
-            font-size: clamp(44px, 5.2vw, 64px);
-            line-height: 1.08;
+            font-family: var(--font-display);
+            font-size: clamp(46px, 5.4vw, 66px);
+            line-height: 1.06;
             letter-spacing: -0.01em;
         }
         .hero-lead {
@@ -229,34 +272,80 @@
             color: var(--accent);
             font-weight: 700;
         }
-        .hero-meta span:first-child::before {
-            display: none;
-        }
-        .hero-visual {
+        .hero-meta span:first-child::before { display: none; }
+
+        /* 3D floating hero stage (strictly stays on the right column, never crosses over copy) */
+        .hero-stage-3d {
             position: relative;
+            perspective: 1400px;
+            transform-style: preserve-3d;
+            padding: 18px 0;
         }
-        .visual-card {
+        .hero-slab-main {
+            position: relative;
+            z-index: 3;
             border-radius: var(--radius-lg);
             overflow: hidden;
             border: 1px solid var(--line);
-            box-shadow: 0 28px 64px rgba(43, 34, 25, 0.12), 0 4px 16px rgba(43, 34, 25, 0.05);
             background: var(--paper);
+            box-shadow: 0 34px 72px rgba(43, 34, 25, 0.16), 0 6px 18px rgba(43, 34, 25, 0.06);
+            transform: rotateY(-7deg) rotateX(3deg);
+            will-change: transform;
         }
-        .visual-card img {
+        .hero-slab-float {
+            position: absolute;
+            z-index: 2;
+            width: 126px;
+            aspect-ratio: 1 / 1;
+            padding: 7px;
+            background: #A67C52;
+            box-shadow:
+                inset 1.5px 1.5px 0 #C49A6C,
+                inset -1.5px -1.5px 0 #7A5836,
+                0 22px 42px rgba(43, 34, 25, 0.2);
+            pointer-events: none;
+            will-change: transform;
+        }
+        .hero-slab-float.top-right {
+            top: -12px;
+            right: -24px;
+            transform: translateZ(40px) rotate(6deg);
+        }
+        .hero-slab-float.bottom-right {
+            bottom: -14px;
+            right: -18px;
+            width: 112px;
+            background: #282420;
+            box-shadow:
+                inset 1.5px 1.5px 0 #47413B,
+                inset -1.5px -1.5px 0 #14110F,
+                0 22px 42px rgba(43, 34, 25, 0.22);
+            transform: translateZ(50px) rotate(-5deg);
+        }
+        .mini-mat {
             width: 100%;
-            height: auto;
+            height: 100%;
+            background: #FCFBF8;
+            padding: 15%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
-        /* Editorial manifesto */
-        .manifesto {
-            padding: 84px 0;
+        /* =========================================================
+           2. HORIZONTAL 3D GALLERY CORRIDOR ON VERTICAL SCROLL
+           ========================================================= */
+        .corridor-section {
+            position: relative;
+            padding: 88px 0 96px;
             border-top: 1px solid var(--line);
             border-bottom: 1px solid var(--line);
             background: var(--paper);
+            overflow: hidden;
         }
-        .manifesto-inner {
+        .corridor-header {
             max-width: 720px;
-            margin: 0 auto;
+            margin: 0 auto 56px;
             text-align: center;
         }
         .hairline {
@@ -265,281 +354,382 @@
             background: var(--accent);
             margin: 0 auto 24px;
         }
-        .manifesto h2 {
-            margin: 0 0 20px;
+        .corridor-header h2 {
+            margin: 0 0 18px;
             font-family: var(--font-serif);
             font-size: clamp(24px, 3vw, 34px);
             font-weight: 500;
             line-height: 1.5;
             letter-spacing: 0.03em;
         }
-        html[lang="en"] .manifesto h2 {
-            font-family: "Cormorant Garamond", "Shippori Mincho", Georgia, serif;
-            font-size: clamp(30px, 3.6vw, 42px);
-            line-height: 1.24;
+        html[lang="en"] .corridor-header h2 {
+            font-family: var(--font-display);
+            font-size: clamp(32px, 3.8vw, 44px);
+            line-height: 1.2;
         }
-        .manifesto p {
+        .corridor-header p {
             margin: 0;
             font-size: 15.5px;
             color: var(--muted);
-            line-height: 2;
+            line-height: 1.95;
+        }
+        .corridor-viewport {
+            perspective: 1400px;
+            overflow: hidden;
+            padding: 20px 0 28px;
+        }
+        .corridor-track {
+            display: flex;
+            gap: 28px;
+            width: max-content;
+            padding: 0 10vw;
+            will-change: transform;
+        }
+        .corridor-card {
+            width: 224px;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transform: rotateY(-12deg) rotateX(2deg);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .corridor-card:hover {
+            transform: rotateY(0deg) rotateX(0deg) translateY(-6px);
+        }
+        .corridor-frame {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            padding: 9px;
+            background: #A67C52;
+            box-shadow:
+                inset 1.5px 1.5px 0 #C49A6C,
+                inset -1.5px -1.5px 0 #7A5836,
+                0 18px 34px rgba(43, 34, 25, 0.14);
+        }
+        .corridor-frame.charcoal {
+            background: #282420;
+            box-shadow:
+                inset 1.5px 1.5px 0 #47413B,
+                inset -1.5px -1.5px 0 #14110F,
+                0 18px 34px rgba(43, 34, 25, 0.18);
+        }
+        .corridor-frame.brass {
+            background: #141210;
+            box-shadow:
+                inset 1.5px 1.5px 0 #332D27,
+                0 0 0 1px rgba(197, 165, 114, 0.7),
+                0 18px 34px rgba(0, 0, 0, 0.24);
+        }
+        .corridor-caption {
+            margin-top: 14px;
+            font-size: 12.5px;
+            color: var(--muted);
+            letter-spacing: 0.05em;
         }
 
-        /* Interactive 3-Theme Gallery Showcase */
-        .gallery-stage {
+        /* =========================================================
+           3. STICKY 3D SCROLLYTELLING — 3 GALLERY THEMES (01 → 03)
+           ========================================================= */
+        .scrolly-wrapper {
+            position: relative;
+            height: 300vh;
+        }
+        .scrolly-sticky {
             --g-wall-center: #F7F2E8;
             --g-wall-edge: #E2D7C5;
-            --g-spot: rgba(255, 246, 222, 0.72);
-            --g-item-spot: rgba(255, 245, 214, 0.25);
-            --g-frame: #A67C52;
-            --g-frame-hi: #C49A6C;
-            --g-frame-lo: #7A5836;
-            --g-frame-accent: transparent;
-            --g-mat: #FDFBF6;
-            --g-plate-bg: #FBF8F1;
-            --g-plate-line: #D9CBB7;
+            --g-spot: rgba(255, 246, 222, 0.78);
             --g-ink: #2B2219;
             --g-muted: #736353;
-            --g-hairline: #D6C8B4;
+            --g-hairline: rgba(166, 124, 82, 0.28);
+            --g-accent: #A67C52;
             --g-pill-bg: rgba(43, 34, 25, 0.06);
             --g-pill-active-bg: #2B2219;
             --g-pill-active-fg: #FCFBF8;
 
-            position: relative;
-            padding: 104px 0 112px;
-            background: radial-gradient(ellipse 85% 65% at 50% 18%, var(--g-wall-center) 0%, var(--g-wall-edge) 100%);
+            position: sticky;
+            top: 70px;
+            height: calc(100vh - 70px);
+            min-height: 620px;
+            display: flex;
+            align-items: center;
+            background: radial-gradient(ellipse 85% 70% at 38% 22%, var(--g-wall-center) 0%, var(--g-wall-edge) 100%);
             color: var(--g-ink);
-            transition: background 0.45s ease, color 0.45s ease;
             overflow: hidden;
+            transition: background 0.55s ease, color 0.45s ease;
         }
-        .gallery-stage::before {
+        .scrolly-sticky::before {
             content: "";
             position: absolute;
-            inset: -12% -15% auto -15%;
-            height: 58%;
-            background: radial-gradient(ellipse at 50% 35%, var(--g-spot) 0%, transparent 70%);
+            inset: -10% -15% auto -15%;
+            height: 65%;
+            background: radial-gradient(ellipse at 35% 32%, var(--g-spot) 0%, transparent 68%);
             pointer-events: none;
-            transition: background 0.45s ease;
+            transition: background 0.55s ease;
         }
-        .gallery-stage[data-theme="white"] {
+        .scrolly-sticky[data-theme="white"] {
             --g-wall-center: #FCFBFA;
             --g-wall-edge: #E9E4DC;
-            --g-spot: rgba(255, 252, 242, 0.75);
-            --g-item-spot: rgba(255, 253, 245, 0.2);
-            --g-frame: #282420;
-            --g-frame-hi: #47413B;
-            --g-frame-lo: #14110F;
-            --g-frame-accent: transparent;
-            --g-mat: #FCFBF8;
-            --g-plate-bg: #FCFBFA;
-            --g-plate-line: #DFD8CE;
+            --g-spot: rgba(255, 252, 242, 0.8);
             --g-ink: #1C1917;
             --g-muted: #6E6761;
-            --g-hairline: #DCD5CA;
+            --g-hairline: rgba(28, 25, 23, 0.16);
+            --g-accent: #282420;
             --g-pill-bg: rgba(28, 25, 23, 0.06);
             --g-pill-active-bg: #1C1917;
             --g-pill-active-fg: #FAFAF9;
         }
-        .gallery-stage[data-theme="night"] {
+        .scrolly-sticky[data-theme="night"] {
             --g-wall-center: #25221E;
-            --g-wall-edge: #12100E;
-            --g-spot: rgba(255, 231, 186, 0.22);
-            --g-item-spot: rgba(255, 228, 176, 0.26);
-            --g-frame: #100E0C;
-            --g-frame-hi: #332D27;
-            --g-frame-lo: #000000;
-            --g-frame-accent: rgba(197, 165, 114, 0.65);
-            --g-mat: #F2ECE2;
-            --g-plate-bg: #1F1C19;
-            --g-plate-line: rgba(197, 165, 114, 0.42);
+            --g-wall-edge: #110F0D;
+            --g-spot: rgba(255, 231, 186, 0.25);
             --g-ink: #F5F1EA;
             --g-muted: #B5ABA0;
-            --g-hairline: rgba(197, 165, 114, 0.35);
+            --g-hairline: rgba(197, 165, 114, 0.32);
+            --g-accent: #C5A572;
             --g-pill-bg: rgba(255, 255, 255, 0.08);
             --g-pill-active-bg: #C5A572;
             --g-pill-active-fg: #1B1815;
         }
 
-        .stage-header {
-            position: relative;
-            z-index: 2;
-            text-align: center;
-            max-width: 640px;
-            margin: 0 auto 44px;
-        }
-        .stage-eyebrow {
-            font-size: 12px;
-            font-weight: 600;
-            letter-spacing: 0.16em;
-            text-transform: uppercase;
-            color: var(--g-muted);
-            margin-bottom: 12px;
-            transition: color 0.35s ease;
-        }
-        .stage-header h2 {
-            margin: 0 0 14px;
-            font-family: var(--font-serif);
-            font-size: clamp(28px, 3.6vw, 40px);
-            font-weight: 500;
-            line-height: 1.3;
-        }
-        html[lang="en"] .stage-header h2 {
-            font-family: "Cormorant Garamond", "Shippori Mincho", Georgia, serif;
-            font-size: clamp(34px, 4.2vw, 48px);
-        }
-        .stage-lead {
-            margin: 0 auto 28px;
-            font-size: 15px;
-            color: var(--g-muted);
-            transition: color 0.35s ease;
-        }
-
-        .theme-tabs {
-            display: inline-flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 8px;
-            padding: 6px;
-            border-radius: 999px;
-            background: var(--g-pill-bg);
-            border: 1px solid var(--g-hairline);
-            transition: background 0.35s ease, border-color 0.35s ease;
-        }
-        .theme-tab {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            border: none;
-            background: transparent;
-            color: var(--g-ink);
-            font-family: var(--font-sans);
-            font-size: 13.5px;
-            font-weight: 500;
-            padding: 10px 18px;
-            border-radius: 999px;
-            cursor: pointer;
-            transition: background 0.25s ease, color 0.25s ease, transform 0.2s ease;
-        }
-        .theme-tab:hover { transform: translateY(-1px); }
-        .theme-tab.active {
-            background: var(--g-pill-active-bg);
-            color: var(--g-pill-active-fg);
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
-        }
-        .swatch {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            border: 1px solid rgba(0, 0, 0, 0.18);
-            flex-shrink: 0;
-        }
-
-        .exhibit-wall {
-            position: relative;
-            z-index: 2;
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 36px;
-            max-width: 920px;
-            margin: 0 auto;
-            align-items: end;
-        }
-        .exhibit-item {
-            position: relative;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-        .exhibit-item::before {
-            content: "";
+        .scrolly-bg-num {
             position: absolute;
-            top: -42px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 118%;
-            height: 200px;
-            background: radial-gradient(ellipse at 50% 35%, var(--g-item-spot), transparent 68%);
-            pointer-events: none;
-            transition: background 0.45s ease;
-        }
-        .museum-frame {
-            position: relative;
-            width: 100%;
-            aspect-ratio: 1 / 1;
-            padding: 10px;
-            background: var(--g-frame);
-            box-shadow:
-                inset 1.5px 1.5px 0 var(--g-frame-hi),
-                inset -1.5px -1.5px 0 var(--g-frame-lo),
-                0 0 0 1px var(--g-frame-accent),
-                0 18px 34px rgba(0, 0, 0, 0.22),
-                0 4px 10px rgba(0, 0, 0, 0.12);
-            transition: background 0.4s ease, box-shadow 0.4s ease, transform 0.35s ease;
-        }
-        .exhibit-item:hover .museum-frame {
-            transform: translateY(-4px);
-        }
-        .exhibit-item.hero-piece .museum-frame {
-            padding: 12px;
-        }
-        .museum-mat {
-            width: 100%;
-            height: 100%;
-            background: var(--g-mat);
-            padding: 15%;
-            box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
-            transition: background 0.4s ease;
-        }
-        .museum-window {
-            width: 100%;
-            height: 100%;
-            background: #FAF8F4;
-            box-shadow:
-                inset 2px 2px 3px rgba(43, 34, 25, 0.14),
-                inset -1px -1px 0 rgba(255, 255, 255, 0.85);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 8%;
-        }
-        .museum-plaque {
-            margin-top: 18px;
-            width: 82%;
-            padding: 12px 14px;
-            background: var(--g-plate-bg);
-            border: 1px solid var(--g-plate-line);
-            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
-            text-align: center;
-            transition: background 0.4s ease, border-color 0.4s ease;
-        }
-        .plaque-title {
-            font-family: var(--font-serif);
-            font-size: 14px;
-            font-weight: 600;
+            right: 4%;
+            bottom: 4%;
+            font-family: var(--font-display);
+            font-style: italic;
+            font-size: clamp(140px, 22vw, 300px);
+            line-height: 0.85;
             color: var(--g-ink);
-            margin-bottom: 2px;
-            transition: color 0.35s ease;
-        }
-        .plaque-meta {
-            font-size: 11.5px;
-            color: var(--g-muted);
-            letter-spacing: 0.04em;
-            transition: color 0.35s ease;
+            opacity: 0.045;
+            pointer-events: none;
+            user-select: none;
+            transition: color 0.45s ease;
         }
 
-        /* Alternating Features */
-        .features {
-            padding: 108px 0;
-            background: var(--wall);
-        }
-        .feature-row {
+        .scrolly-grid {
+            position: relative;
+            z-index: 2;
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: 1.05fr 0.95fr;
             gap: 64px;
             align-items: center;
         }
+
+        /* Left: 3D Stacked Room Cards that rotate & re-index in Z-depth as you scroll */
+        .stack-stage {
+            position: relative;
+            height: 440px;
+            perspective: 1400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .stack-card {
+            position: absolute;
+            width: 310px;
+            padding: 26px 26px 22px;
+            border-radius: 22px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transform-style: preserve-3d;
+            transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease, filter 0.55s ease, box-shadow 0.55s ease;
+            cursor: pointer;
+        }
+        .stack-card.card-atelier {
+            background: radial-gradient(circle at 50% 24%, #F7F2E8, #E6DBC9);
+            border: 1px solid #D9CBB7;
+            color: #2B2219;
+        }
+        .stack-card.card-white {
+            background: radial-gradient(circle at 50% 24%, #FCFBFA, #ECE7DF);
+            border: 1px solid #DFD8CE;
+            color: #1C1917;
+        }
+        .stack-card.card-night {
+            background: radial-gradient(circle at 50% 24%, #2B2722, #151311);
+            border: 1px solid rgba(197, 165, 114, 0.45);
+            color: #F5F1EA;
+        }
+        .stack-card .stack-frame {
+            width: 214px;
+            aspect-ratio: 1 / 1;
+            padding: 10px;
+            margin-bottom: 18px;
+        }
+        .card-atelier .stack-frame {
+            background: #A67C52;
+            box-shadow: inset 1.5px 1.5px 0 #C49A6C, inset -1.5px -1.5px 0 #7A5836, 0 14px 28px rgba(43, 34, 25, 0.22);
+        }
+        .card-white .stack-frame {
+            background: #282420;
+            box-shadow: inset 1.5px 1.5px 0 #47413B, inset -1.5px -1.5px 0 #14110F, 0 14px 28px rgba(0, 0, 0, 0.22);
+        }
+        .card-night .stack-frame {
+            background: #100E0C;
+            box-shadow: inset 1.5px 1.5px 0 #332D27, 0 0 0 1px rgba(197, 165, 114, 0.72), 0 16px 32px rgba(0, 0, 0, 0.5);
+        }
+        .stack-plaque {
+            width: 196px;
+            padding: 10px 12px;
+            text-align: center;
+            font-size: 12px;
+        }
+        .card-atelier .stack-plaque { background: #FBF8F1; border: 1px solid #D9CBB7; color: #2B2219; }
+        .card-white .stack-plaque { background: #FCFBFA; border: 1px solid #DFD8CE; color: #1C1917; }
+        .card-night .stack-plaque { background: #1F1C19; border: 1px solid rgba(197, 165, 114, 0.45); color: #F5F1EA; }
+        .stack-plaque strong {
+            display: block;
+            font-family: var(--font-serif);
+            font-size: 13.5px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+        .stack-plaque span {
+            opacity: 0.72;
+            font-size: 11px;
+        }
+
+        /* 3D Stack positions driven by data-pos="front" | "mid" | "back" */
+        .stack-card[data-pos="front"] {
+            z-index: 3;
+            opacity: 1;
+            filter: none;
+            transform: translate3d(0, 0, 50px) rotateY(4deg) rotateZ(0deg) scale(1);
+            box-shadow: 0 34px 70px rgba(0, 0, 0, 0.22);
+        }
+        .stack-card[data-pos="mid"] {
+            z-index: 2;
+            opacity: 0.72;
+            filter: blur(0.4px);
+            transform: translate3d(-52px, 16px, -40px) rotateY(14deg) rotateZ(-5deg) scale(0.91);
+            box-shadow: 0 22px 44px rgba(0, 0, 0, 0.14);
+        }
+        .stack-card[data-pos="back"] {
+            z-index: 1;
+            opacity: 0.46;
+            filter: blur(1px);
+            transform: translate3d(54px, 26px, -110px) rotateY(-12deg) rotateZ(5deg) scale(0.84);
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.12);
+        }
+
+        /* Right: Stepper copy & interactive pills */
+        .scrolly-copy {
+            position: relative;
+            z-index: 4;
+        }
+        .scrolly-counter {
+            font-family: var(--font-display);
+            font-style: italic;
+            font-size: 20px;
+            color: var(--g-accent);
+            letter-spacing: 0.08em;
+            margin-bottom: 10px;
+            transition: color 0.35s ease;
+        }
+        .scrolly-copy h2 {
+            margin: 0 0 12px;
+            font-family: var(--font-serif);
+            font-size: clamp(28px, 3.4vw, 40px);
+            font-weight: 500;
+            line-height: 1.3;
+        }
+        html[lang="en"] .scrolly-copy h2 {
+            font-family: var(--font-display);
+            font-size: clamp(36px, 4vw, 48px);
+            line-height: 1.1;
+        }
+        .scrolly-sub {
+            margin: 0 0 28px;
+            font-size: 14.5px;
+            color: var(--g-muted);
+            transition: color 0.35s ease;
+        }
+        .step-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .step-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            padding: 15px 18px;
+            border-radius: 16px;
+            border: 1px solid transparent;
+            background: transparent;
+            text-align: left;
+            color: inherit;
+            font-family: inherit;
+            cursor: pointer;
+            opacity: 0.5;
+            transition: opacity 0.35s ease, background 0.35s ease, border-color 0.35s ease, transform 0.3s ease;
+        }
+        .step-item:hover { opacity: 0.82; }
+        .step-item.active {
+            opacity: 1;
+            background: var(--g-pill-bg);
+            border-color: var(--g-hairline);
+            transform: translateX(6px);
+        }
+        .step-num {
+            font-family: var(--font-display);
+            font-style: italic;
+            font-size: 20px;
+            line-height: 1.2;
+            color: var(--g-accent);
+            min-width: 26px;
+        }
+        .step-title {
+            font-family: var(--font-serif);
+            font-size: 17px;
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+        .step-desc {
+            font-size: 13.5px;
+            color: var(--g-muted);
+            line-height: 1.65;
+        }
+        .scroll-hint {
+            margin-top: 20px;
+            font-size: 12px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--g-muted);
+            opacity: 0.75;
+        }
+
+        /* =========================================================
+           4. FEATURES — 3D Tilt-In & Depth Parallax
+           ========================================================= */
+        .features {
+            position: relative;
+            padding: 116px 0;
+            background: var(--wall);
+            overflow: hidden;
+        }
+        .feature-row {
+            position: relative;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 68px;
+            align-items: center;
+        }
         .feature-row + .feature-row {
-            margin-top: 112px;
+            margin-top: 124px;
+        }
+        .feature-media {
+            perspective: 1400px;
+        }
+        .tilt-card {
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            border: 1px solid var(--line);
+            background: var(--paper);
+            box-shadow: 0 28px 64px rgba(43, 34, 25, 0.13);
+            will-change: transform;
         }
         .feature-copy h3 {
             margin: 0 0 18px;
@@ -549,8 +739,8 @@
             line-height: 1.38;
         }
         html[lang="en"] .feature-copy h3 {
-            font-family: "Cormorant Garamond", "Shippori Mincho", Georgia, serif;
-            font-size: clamp(32px, 3.8vw, 44px);
+            font-family: var(--font-display);
+            font-size: clamp(34px, 3.8vw, 44px);
             line-height: 1.15;
         }
         .feature-copy p {
@@ -582,7 +772,7 @@
 
         /* Promises strip */
         .promises {
-            padding: 84px 0;
+            padding: 88px 0;
             background: var(--paper);
             border-top: 1px solid var(--line);
             border-bottom: 1px solid var(--line);
@@ -593,12 +783,14 @@
             gap: 28px;
         }
         .promise-card {
-            padding-top: 16px;
+            padding-top: 18px;
             border-top: 1px solid var(--line);
+            transition: transform 0.35s ease;
         }
+        .promise-card:hover { transform: translateY(-4px); }
         .promise-num {
-            font-family: "Cormorant Garamond", Georgia, serif;
-            font-size: 15px;
+            font-family: var(--font-display);
+            font-size: 16px;
             font-style: italic;
             color: var(--accent);
             margin-bottom: 10px;
@@ -618,18 +810,35 @@
 
         /* Closing CTA */
         .closing {
-            padding: 104px 0 96px;
+            position: relative;
+            padding: 112px 0 100px;
             text-align: center;
             background:
-                radial-gradient(ellipse 65% 60% at 50% 100%, rgba(255, 251, 240, 0.9), transparent 70%),
+                radial-gradient(ellipse 65% 60% at 50% 100%, rgba(255, 251, 240, 0.95), transparent 70%),
                 var(--wall);
+            overflow: hidden;
         }
+        .closing-bg-word {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            font-family: var(--font-display);
+            font-style: italic;
+            font-size: clamp(90px, 16vw, 220px);
+            color: rgba(166, 124, 82, 0.06);
+            white-space: nowrap;
+            pointer-events: none;
+            user-select: none;
+            will-change: transform;
+        }
+        .closing .container { position: relative; z-index: 2; }
         .closing-icon {
-            width: 72px;
-            height: 72px;
-            border-radius: 18px;
+            width: 76px;
+            height: 76px;
+            border-radius: 19px;
             margin: 0 auto 24px;
-            box-shadow: 0 12px 28px rgba(43, 34, 25, 0.14);
+            box-shadow: 0 14px 32px rgba(43, 34, 25, 0.16);
             border: 1px solid rgba(43, 34, 25, 0.08);
         }
         .closing h2 {
@@ -640,11 +849,11 @@
             line-height: 1.35;
         }
         html[lang="en"] .closing h2 {
-            font-family: "Cormorant Garamond", "Shippori Mincho", Georgia, serif;
-            font-size: clamp(34px, 4.2vw, 48px);
+            font-family: var(--font-display);
+            font-size: clamp(36px, 4.2vw, 50px);
         }
         .closing p {
-            margin: 0 auto 30px;
+            margin: 0 auto 32px;
             max-width: 480px;
             font-size: 15px;
             color: var(--muted);
@@ -676,44 +885,66 @@
             text-underline-offset: 4px;
         }
 
-        /* Subtle scroll reveal */
+        /* Reveal animation with stagger */
         .reveal {
             opacity: 0;
-            transform: translateY(18px);
-            transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+            transform: translateY(26px);
+            transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .reveal.is-visible {
             opacity: 1;
             transform: translateY(0);
         }
 
-        @media (max-width: 900px) {
-            .hero { padding: 48px 0 68px; }
+        @media (max-width: 920px) {
+            .hero { padding: 48px 0 72px; }
             .hero-grid,
             .feature-row {
                 grid-template-columns: 1fr;
-                gap: 36px;
+                gap: 40px;
             }
+            .hero-slab-float { display: none; }
+            .hero-slab-main { transform: none; }
             .feature-row.reverse .feature-copy { order: 1; }
             .feature-row.reverse .feature-media { order: 2; }
-            .exhibit-wall {
+
+            /* Mobile-friendly scrollytelling (compact sticky or clean stacked) */
+            .scrolly-wrapper { height: auto; }
+            .scrolly-sticky {
+                position: relative;
+                top: 0;
+                height: auto;
+                min-height: 0;
+                padding: 76px 0 84px;
+            }
+            .scrolly-grid {
                 grid-template-columns: 1fr;
-                max-width: 320px;
-                gap: 44px;
+                gap: 36px;
             }
-            .promises-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
+            .stack-stage { height: 360px; }
+            .stack-card { width: 256px; padding: 20px; }
+            .stack-card .stack-frame { width: 176px; }
+            .stack-plaque { width: 164px; }
+            .scroll-hint { display: none; }
+
+            .promises-grid { grid-template-columns: repeat(2, 1fr); }
         }
         @media (max-width: 560px) {
             .container { padding: 0 20px; }
             .header-inner .btn-pill { display: none; }
             .promises-grid { grid-template-columns: 1fr; }
-            .theme-tabs { border-radius: 20px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .reveal { opacity: 1; transform: none; transition: none; }
+            .hero-slab-main, .hero-slab-float, .tilt-card, .corridor-track { transform: none !important; }
         }
     </style>
 </head>
 <body>
+
+<div class="scroll-progress" aria-hidden="true">
+    <div class="scroll-progress-bar" id="scrollProgressBar"></div>
+</div>
 
 <header>
     <div class="container header-inner">
@@ -735,10 +966,11 @@
 </header>
 
 <main>
-    <!-- Hero -->
-    <section class="hero">
+    <!-- 1. Hero with 3D spatial depth -->
+    <section class="hero" id="heroSection">
+        <div class="hero-bg-word" id="heroBgWord" aria-hidden="true">Little Museum</div>
         <div class="container hero-grid">
-            <div class="reveal is-visible">
+            <div class="hero-copy" id="heroCopy">
                 <span class="eyebrow" data-i18n="hero_eyebrow">ANDROID APP · PRIVATE &amp; OFFLINE</span>
                 <h1 data-i18n-html="hero_title">撮るだけで、<br>小さな美術館。</h1>
                 <p class="hero-lead" data-i18n="hero_lead">
@@ -749,7 +981,7 @@
                         <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.6 2.3c-.4.4-.6 1-.6 1.8v15.8c0 .8.2 1.4.6 1.8l.1.1 8.9-8.9v-.2L3.7 2.2l-.1.1zm11.9 11.9-3-3v-.2l3-3 .1.1 3.5 2c1 .6 1 1.5 0 2.1l-3.5 2-.1-.1zM15.6 14.3l-3.1-3.1-9 9c.3.4.9.4 1.6 0l10.5-5.9zm0-4.6L5.1 3.8c-.7-.4-1.3-.3-1.6 0l9 9 3.1-3.1z"/></svg>
                         <span data-i18n="cta_play">Google Play で手に入れる</span>
                     </a>
-                    <a href="#themes" class="btn-ghost" data-i18n="cta_preview">展示室を試してみる ↓</a>
+                    <a href="#themes" class="btn-ghost" data-i18n="cta_preview">3つの展示室を歩く ↓</a>
                 </div>
                 <div class="hero-meta">
                     <span data-i18n="meta_free">完全無料・広告なし</span>
@@ -757,140 +989,193 @@
                     <span data-i18n="meta_offline">オフライン完結</span>
                 </div>
             </div>
-            <div class="hero-visual reveal is-visible">
-                <div class="visual-card">
+
+            <div class="hero-stage-3d" id="heroStage3d">
+                <div class="hero-slab-main" id="heroSlabMain">
                     <img src="./assets/hero-museum.jpg" alt="Sakuhinbako little museum preview">
+                </div>
+                <!-- Floating 3D mini frames that drift cleanly on the right without crossing typography -->
+                <div class="hero-slab-float top-right" id="heroFloat1" aria-hidden="true">
+                    <div class="mini-mat">
+                        <svg viewBox="0 0 120 120" width="100%" height="100%">
+                            <circle cx="60" cy="60" r="24" fill="#F2B84B"/>
+                            <g stroke="#E39A2D" stroke-width="5" stroke-linecap="round">
+                                <line x1="60" y1="16" x2="60" y2="27"/><line x1="60" y1="93" x2="60" y2="104"/>
+                                <line x1="16" y1="60" x2="27" y2="60"/><line x1="93" y1="60" x2="104" y2="60"/>
+                                <line x1="29" y1="29" x2="37" y2="37"/><line x1="83" y1="83" x2="91" y2="91"/>
+                                <line x1="91" y1="29" x2="83" y2="37"/><line x1="37" y1="83" x2="29" y2="91"/>
+                            </g>
+                        </svg>
+                    </div>
+                </div>
+                <div class="hero-slab-float bottom-right" id="heroFloat2" aria-hidden="true">
+                    <div class="mini-mat">
+                        <svg viewBox="0 0 120 120" width="100%" height="100%">
+                            <rect x="34" y="56" width="52" height="38" rx="2" fill="#F3E5CE" stroke="#5A4A3D" stroke-width="3.5"/>
+                            <polygon points="26,58 60,28 94,58" fill="#D46D52" stroke="#5A4A3D" stroke-width="3.5" stroke-linejoin="round"/>
+                            <rect x="52" y="70" width="16" height="24" fill="#A67C52"/>
+                        </svg>
+                    </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Story / Manifesto -->
-    <section class="manifesto">
-        <div class="container manifesto-inner reveal">
+    <!-- 2. Horizontal 3D Gallery Corridor (moves horizontally as you scroll vertically) -->
+    <section class="corridor-section" id="corridorSection">
+        <div class="container corridor-header reveal">
             <div class="hairline"></div>
             <h2 data-i18n-html="story_title">捨てるのは寂しいけれど、しまい切れない。<br>写真フォルダは、子どもの笑顔だけで残したい。</h2>
             <p data-i18n="story_body">
-                さくひんばこは、片づけの罪悪感を「飾るよろこび」に変えるアプリです。面倒なログインも、写真加工の手間もいりません。撮ったその瞬間から、あなたのお子さまだけの小さな個展がひらきます。
+                さくひんばこは、片づけの罪悪感を「飾るよろこび」に変えるアプリです。撮ったその瞬間から、お子さまの毎月が静かな個展の回廊になっていきます。
             </p>
         </div>
-    </section>
 
-    <!-- Interactive 3-Theme Gallery Showcase -->
-    <section id="themes" class="gallery-stage" data-theme="atelier">
-        <div class="container">
-            <div class="stage-header reveal">
-                <div class="stage-eyebrow" data-i18n="themes_eyebrow">INTERACTIVE PREVIEW · 3 GALLERY THEMES</div>
-                <h2 data-i18n="themes_title">気分で選べる、3つの展示室。</h2>
-                <p class="stage-lead" data-i18n="themes_lead">下のボタンで、実際のアプリと同じ展示室の雰囲気を切り替えられます。選んだテーマは共有ポスターやA4印刷にもそのまま反映されます。</p>
-                <div class="theme-tabs" role="tablist" aria-label="Gallery Themes">
-                    <button type="button" class="theme-tab active" data-select-theme="atelier" role="tab" aria-selected="true">
-                        <span class="swatch" style="background:#A67C52;"></span>
-                        <span data-i18n="theme_atelier">木漏れ日のアトリエ</span>
-                    </button>
-                    <button type="button" class="theme-tab" data-select-theme="white" role="tab" aria-selected="false">
-                        <span class="swatch" style="background:#F5F2EC;"></span>
-                        <span data-i18n="theme_white">ホワイトギャラリー</span>
-                    </button>
-                    <button type="button" class="theme-tab" data-select-theme="night" role="tab" aria-selected="false">
-                        <span class="swatch" style="background:#1E1B18; border-color:#C5A572;"></span>
-                        <span data-i18n="theme_night">夜の美術館</span>
-                    </button>
-                </div>
-            </div>
-
-            <div class="exhibit-wall reveal">
-                <!-- Left small artwork -->
-                <div class="exhibit-item">
-                    <div class="museum-frame">
-                        <div class="museum-mat">
-                            <div class="museum-window">
-                                <svg viewBox="0 0 120 120" width="100%" height="100%" aria-hidden="true">
-                                    <circle cx="60" cy="60" r="24" fill="#F2B84B"/>
-                                    <g stroke="#E39A2D" stroke-width="4.5" stroke-linecap="round">
-                                        <line x1="60" y1="16" x2="60" y2="27"/>
-                                        <line x1="60" y1="93" x2="60" y2="104"/>
-                                        <line x1="16" y1="60" x2="27" y2="60"/>
-                                        <line x1="93" y1="60" x2="104" y2="60"/>
-                                        <line x1="29" y1="29" x2="37" y2="37"/>
-                                        <line x1="83" y1="83" x2="91" y2="91"/>
-                                        <line x1="91" y1="29" x2="83" y2="37"/>
-                                        <line x1="37" y1="83" x2="29" y2="91"/>
-                                    </g>
-                                    <circle cx="52" cy="56" r="2.6" fill="#4A3828"/>
-                                    <circle cx="68" cy="56" r="2.6" fill="#4A3828"/>
-                                    <path d="M51 66 Q60 74 69 66" fill="none" stroke="#4A3828" stroke-width="2.6" stroke-linecap="round"/>
-                                </svg>
-                            </div>
+        <div class="corridor-viewport">
+            <div class="corridor-track" id="corridorTrack">
+                <!-- 6 curated 3D frames gliding horizontally -->
+                <div class="corridor-card">
+                    <div class="corridor-frame">
+                        <div class="mini-mat">
+                            <svg viewBox="0 0 140 140" width="100%" height="100%"><path d="M70 72 C70 96 68 112 68 124" stroke="#5E9E6E" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M69 98 C52 94 46 84 48 78 C58 78 66 86 69 98 Z" fill="#77B887"/><circle cx="70" cy="38" r="15" fill="#E87A96"/><circle cx="91" cy="52" r="15" fill="#EE8CA5"/><circle cx="83" cy="74" r="15" fill="#E87A96"/><circle cx="57" cy="74" r="15" fill="#EE8CA5"/><circle cx="49" cy="52" r="15" fill="#E87A96"/><circle cx="70" cy="57" r="13" fill="#F2B84B"/></svg>
                         </div>
                     </div>
-                    <div class="museum-plaque">
-                        <div class="plaque-title" data-i18n="art1_title">にこにこ太陽</div>
-                        <div class="plaque-meta" data-i18n="art1_meta">4歳2ヶ月</div>
-                    </div>
+                    <div class="corridor-caption" data-i18n="c1">3歳10ヶ月 · 春のお花</div>
                 </div>
-
-                <!-- Center hero artwork -->
-                <div class="exhibit-item hero-piece">
-                    <div class="museum-frame">
-                        <div class="museum-mat">
-                            <div class="museum-window">
-                                <svg viewBox="0 0 140 140" width="100%" height="100%" aria-hidden="true">
-                                    <path d="M70 72 C70 96 68 112 68 124" stroke="#5E9E6E" stroke-width="5" stroke-linecap="round" fill="none"/>
-                                    <path d="M69 98 C52 94 46 84 48 78 C58 78 66 86 69 98 Z" fill="#77B887"/>
-                                    <path d="M70 105 C86 100 94 90 92 84 C82 84 74 92 70 105 Z" fill="#77B887"/>
-                                    <circle cx="70" cy="38" r="15" fill="#E87A96"/>
-                                    <circle cx="91" cy="52" r="15" fill="#EE8CA5"/>
-                                    <circle cx="83" cy="74" r="15" fill="#E87A96"/>
-                                    <circle cx="57" cy="74" r="15" fill="#EE8CA5"/>
-                                    <circle cx="49" cy="52" r="15" fill="#E87A96"/>
-                                    <circle cx="70" cy="57" r="13" fill="#F2B84B"/>
-                                </svg>
-                            </div>
+                <div class="corridor-card">
+                    <div class="corridor-frame charcoal">
+                        <div class="mini-mat">
+                            <svg viewBox="0 0 120 120" width="100%" height="100%"><rect x="24" y="58" width="72" height="24" rx="8" fill="#5D8EC9"/><path d="M36 58 L46 38 L76 38 L86 58 Z" fill="#82AFDF"/><circle cx="40" cy="84" r="10" fill="#2B2219"/><circle cx="80" cy="84" r="10" fill="#2B2219"/><circle cx="40" cy="84" r="4" fill="#FCFBF8"/><circle cx="80" cy="84" r="4" fill="#FCFBF8"/></svg>
                         </div>
                     </div>
-                    <div class="museum-plaque">
-                        <div class="plaque-title" data-i18n="art2_title">母の日のお花</div>
-                        <div class="plaque-meta" data-i18n="art2_meta">4歳3ヶ月 ・ 2026年12月</div>
-                    </div>
+                    <div class="corridor-caption" data-i18n="c2">3歳11ヶ月 · パパの車</div>
                 </div>
-
-                <!-- Right small artwork -->
-                <div class="exhibit-item">
-                    <div class="museum-frame">
-                        <div class="museum-mat">
-                            <div class="museum-window">
-                                <svg viewBox="0 0 120 120" width="100%" height="100%" aria-hidden="true">
-                                    <path d="M22 96 Q60 88 98 96" stroke="#7B9B7E" stroke-width="5" stroke-linecap="round" fill="none"/>
-                                    <rect x="34" y="56" width="52" height="38" rx="2" fill="#F3E5CE" stroke="#5A4A3D" stroke-width="3.2"/>
-                                    <polygon points="26,58 60,28 94,58" fill="#D46D52" stroke="#5A4A3D" stroke-width="3.2" stroke-linejoin="round"/>
-                                    <rect x="52" y="70" width="16" height="24" rx="1.5" fill="#A67C52"/>
-                                    <rect x="72" y="64" width="10" height="10" rx="1" fill="#89B4C4" stroke="#5A4A3D" stroke-width="2"/>
-                                    <circle cx="90" cy="30" r="8" fill="#F2B84B"/>
-                                </svg>
-                            </div>
+                <div class="corridor-card">
+                    <div class="corridor-frame">
+                        <div class="mini-mat">
+                            <svg viewBox="0 0 120 120" width="100%" height="100%"><circle cx="60" cy="60" r="24" fill="#F2B84B"/><g stroke="#E39A2D" stroke-width="4.5" stroke-linecap="round"><line x1="60" y1="16" x2="60" y2="27"/><line x1="60" y1="93" x2="60" y2="104"/><line x1="16" y1="60" x2="27" y2="60"/><line x1="93" y1="60" x2="104" y2="60"/><line x1="29" y1="29" x2="37" y2="37"/><line x1="83" y1="83" x2="91" y2="91"/><line x1="91" y1="29" x2="83" y2="37"/><line x1="37" y1="83" x2="29" y2="91"/></g><circle cx="52" cy="56" r="2.6" fill="#4A3828"/><circle cx="68" cy="56" r="2.6" fill="#4A3828"/><path d="M51 66 Q60 74 69 66" fill="none" stroke="#4A3828" stroke-width="2.6" stroke-linecap="round"/></svg>
                         </div>
                     </div>
-                    <div class="museum-plaque">
-                        <div class="plaque-title" data-i18n="art3_title">わたしのおうち</div>
-                        <div class="plaque-meta" data-i18n="art3_meta">4歳3ヶ月</div>
+                    <div class="corridor-caption" data-i18n="c3">4歳0ヶ月 · にこにこ太陽</div>
+                </div>
+                <div class="corridor-card">
+                    <div class="corridor-frame brass">
+                        <div class="mini-mat">
+                            <svg viewBox="0 0 120 120" width="100%" height="100%"><circle cx="60" cy="64" r="26" fill="#E3955C"/><polygon points="38,48 44,24 56,42" fill="#E3955C"/><polygon points="82,48 76,24 64,42" fill="#E3955C"/><circle cx="50" cy="60" r="3" fill="#2B2219"/><circle cx="70" cy="60" r="3" fill="#2B2219"/><polygon points="57,67 63,67 60,71" fill="#2B2219"/></svg>
+                        </div>
                     </div>
+                    <div class="corridor-caption" data-i18n="c4">4歳1ヶ月 · オレンジのねこ</div>
+                </div>
+                <div class="corridor-card">
+                    <div class="corridor-frame">
+                        <div class="mini-mat">
+                            <svg viewBox="0 0 120 120" width="100%" height="100%"><path d="M22 96 Q60 88 98 96" stroke="#7B9B7E" stroke-width="5" stroke-linecap="round" fill="none"/><rect x="34" y="56" width="52" height="38" rx="2" fill="#F3E5CE" stroke="#5A4A3D" stroke-width="3.2"/><polygon points="26,58 60,28 94,58" fill="#D46D52" stroke="#5A4A3D" stroke-width="3.2" stroke-linejoin="round"/><rect x="52" y="70" width="16" height="24" rx="1.5" fill="#A67C52"/></svg>
+                        </div>
+                    </div>
+                    <div class="corridor-caption" data-i18n="c5">4歳2ヶ月 · 段ボールのおうち</div>
+                </div>
+                <div class="corridor-card">
+                    <div class="corridor-frame charcoal">
+                        <div class="mini-mat">
+                            <svg viewBox="0 0 120 120" width="100%" height="100%"><path d="M24 84 A36 36 0 0 1 96 84" fill="none" stroke="#E06D53" stroke-width="7" stroke-linecap="round"/><path d="M33 84 A27 27 0 0 1 87 84" fill="none" stroke="#EBB344" stroke-width="7" stroke-linecap="round"/><path d="M42 84 A18 18 0 0 1 78 84" fill="none" stroke="#6E9E81" stroke-width="7" stroke-linecap="round"/></svg>
+                        </div>
+                    </div>
+                    <div class="corridor-caption" data-i18n="c6">4歳3ヶ月 · あめあがりの虹</div>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Features -->
+    <!-- 3. Sticky 3D Scrollytelling: 3 Gallery Themes (01 → 02 → 03) -->
+    <section id="themes" class="scrolly-wrapper">
+        <div class="scrolly-sticky" id="scrollySticky" data-theme="atelier">
+            <div class="scrolly-bg-num" id="scrollyBgNum" aria-hidden="true">01</div>
+            <div class="container scrolly-grid">
+                <!-- Left: Fanned 3D Card Stack -->
+                <div class="stack-stage" id="stackStage">
+                    <div class="stack-card card-atelier" data-card="atelier" data-pos="front">
+                        <div class="stack-frame">
+                            <div class="mini-mat">
+                                <svg viewBox="0 0 140 140" width="100%" height="100%"><path d="M70 72 C70 96 68 112 68 124" stroke="#5E9E6E" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M69 98 C52 94 46 84 48 78 C58 78 66 86 69 98 Z" fill="#77B887"/><path d="M70 105 C86 100 94 90 92 84 C82 84 74 92 70 105 Z" fill="#77B887"/><circle cx="70" cy="38" r="15" fill="#E87A96"/><circle cx="91" cy="52" r="15" fill="#EE8CA5"/><circle cx="83" cy="74" r="15" fill="#E87A96"/><circle cx="57" cy="74" r="15" fill="#EE8CA5"/><circle cx="49" cy="52" r="15" fill="#E87A96"/><circle cx="70" cy="57" r="13" fill="#F2B84B"/></svg>
+                            </div>
+                        </div>
+                        <div class="stack-plaque">
+                            <strong data-i18n="art2_title">母の日のお花</strong>
+                            <span data-i18n="art2_meta">4歳3ヶ月 ・ 2026年12月</span>
+                        </div>
+                    </div>
+
+                    <div class="stack-card card-white" data-card="white" data-pos="mid">
+                        <div class="stack-frame">
+                            <div class="mini-mat">
+                                <svg viewBox="0 0 120 120" width="100%" height="100%"><path d="M22 96 Q60 88 98 96" stroke="#7B9B7E" stroke-width="5" stroke-linecap="round" fill="none"/><rect x="34" y="56" width="52" height="38" rx="2" fill="#F3E5CE" stroke="#5A4A3D" stroke-width="3.2"/><polygon points="26,58 60,28 94,58" fill="#D46D52" stroke="#5A4A3D" stroke-width="3.2" stroke-linejoin="round"/><rect x="52" y="70" width="16" height="24" rx="1.5" fill="#A67C52"/><rect x="72" y="64" width="10" height="10" rx="1" fill="#89B4C4" stroke="#5A4A3D" stroke-width="2"/><circle cx="90" cy="30" r="8" fill="#F2B84B"/></svg>
+                            </div>
+                        </div>
+                        <div class="stack-plaque">
+                            <strong data-i18n="art3_title">わたしのおうち</strong>
+                            <span data-i18n="art3_meta">4歳3ヶ月 ・ 2026年12月</span>
+                        </div>
+                    </div>
+
+                    <div class="stack-card card-night" data-card="night" data-pos="back">
+                        <div class="stack-frame">
+                            <div class="mini-mat">
+                                <svg viewBox="0 0 120 120" width="100%" height="100%"><circle cx="60" cy="60" r="24" fill="#F2B84B"/><g stroke="#E39A2D" stroke-width="4.5" stroke-linecap="round"><line x1="60" y1="16" x2="60" y2="27"/><line x1="60" y1="93" x2="60" y2="104"/><line x1="16" y1="60" x2="27" y2="60"/><line x1="93" y1="60" x2="104" y2="60"/><line x1="29" y1="29" x2="37" y2="37"/><line x1="83" y1="83" x2="91" y2="91"/><line x1="91" y1="29" x2="83" y2="37"/><line x1="37" y1="83" x2="29" y2="91"/></g><circle cx="52" cy="56" r="2.6" fill="#4A3828"/><circle cx="68" cy="56" r="2.6" fill="#4A3828"/><path d="M51 66 Q60 74 69 66" fill="none" stroke="#4A3828" stroke-width="2.6" stroke-linecap="round"/></svg>
+                            </div>
+                        </div>
+                        <div class="stack-plaque">
+                            <strong data-i18n="art1_title">にこにこ太陽</strong>
+                            <span data-i18n="art1_meta">4歳2ヶ月 ・ 2026年11月</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Step-by-step Theme Scrollytelling -->
+                <div class="scrolly-copy">
+                    <div class="scrolly-counter" id="scrollyCounter">01 / 03</div>
+                    <h2 data-i18n="themes_title">気分で選べる、3つの展示室。</h2>
+                    <p class="scrolly-sub" data-i18n="themes_lead">スクロールやクリックで空間が切り替わります。選んだテーマは共有ポスターやA4印刷にもそのまま反映されます。</p>
+
+                    <div class="step-list" role="tablist" aria-label="Gallery Themes">
+                        <button type="button" class="step-item active" data-step="0" data-target-theme="atelier" role="tab" aria-selected="true">
+                            <span class="step-num">01</span>
+                            <div>
+                                <div class="step-title" data-i18n="theme_atelier">木漏れ日のアトリエ</div>
+                                <div class="step-desc" data-i18n="theme_atelier_desc">生成りリネンの壁と、温かなオーク木枠。クレヨンの発色をやさしく引き立てる既定の展示室。</div>
+                            </div>
+                        </button>
+                        <button type="button" class="step-item" data-step="1" data-target-theme="white" role="tab" aria-selected="false">
+                            <span class="step-num">02</span>
+                            <div>
+                                <div class="step-title" data-i18n="theme_white">ホワイトギャラリー</div>
+                                <div class="step-desc" data-i18n="theme_white_desc">漆喰風の白壁とマットなチャコール額縁。現代美術館のような静けさで作品の色を際立たせます。</div>
+                            </div>
+                        </button>
+                        <button type="button" class="step-item" data-step="2" data-target-theme="night" role="tab" aria-selected="false">
+                            <span class="step-num">03</span>
+                            <div>
+                                <div class="step-title" data-i18n="theme_night">夜の美術館</div>
+                                <div class="step-desc" data-i18n="theme_night_desc">深い暗色の壁、作品ごとに落ちるスポットライトとアンティーク真鍮の縁。特別な一枚に。</div>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="scroll-hint" data-i18n="scroll_hint">↓ SCROLL TO WALK THROUGH THE ROOMS</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. Features with 3D Tilt-In -->
     <section class="features">
         <div class="container">
             <!-- Feature 1: Share & Print -->
-            <div class="feature-row reveal">
+            <div class="feature-row">
                 <div class="feature-media">
-                    <div class="visual-card">
+                    <div class="tilt-card" data-tilt="left">
                         <img src="./assets/share-print.jpg" alt="Share museum poster and print in A4">
                     </div>
                 </div>
-                <div class="feature-copy">
+                <div class="feature-copy reveal">
                     <span class="eyebrow" data-i18n="f1_eyebrow">SHARE &amp; PRINT</span>
                     <h3 data-i18n-html="f1_title">LINEでじいじ・ばあばへ。<br>そのままA4印刷も。</h3>
                     <p data-i18n="f1_body">
@@ -905,8 +1190,8 @@
             </div>
 
             <!-- Feature 2: Private & Clean -->
-            <div class="feature-row reverse reveal">
-                <div class="feature-copy">
+            <div class="feature-row reverse">
+                <div class="feature-copy reveal">
                     <span class="eyebrow" data-i18n="f2_eyebrow">PRIVATE &amp; CLUTTER-FREE</span>
                     <h3 data-i18n-html="f2_title">写真フォルダを消しても、<br>美術館はそのまま残る。</h3>
                     <p data-i18n="f2_body">
@@ -919,7 +1204,7 @@
                     </ul>
                 </div>
                 <div class="feature-media">
-                    <div class="visual-card">
+                    <div class="tilt-card" data-tilt="right">
                         <img src="./assets/home-archive.jpg" alt="Clean home archive screen">
                     </div>
                 </div>
@@ -927,7 +1212,7 @@
         </div>
     </section>
 
-    <!-- Promises -->
+    <!-- 5. Promises Strip -->
     <section class="promises">
         <div class="container">
             <div class="promises-grid reveal">
@@ -955,8 +1240,9 @@
         </div>
     </section>
 
-    <!-- Closing CTA -->
-    <section class="closing">
+    <!-- 6. Closing CTA -->
+    <section class="closing" id="closingSection">
+        <div class="closing-bg-word" id="closingBgWord" aria-hidden="true">All in Your Pocket</div>
         <div class="container reveal">
             <img src="./assets/icon.png" alt="Sakuhinbako icon" class="closing-icon">
             <h2 data-i18n="closing_title">今日の一枚から、小さな美術館を。</h2>
@@ -981,6 +1267,9 @@
 </footer>
 
 <script>
+    /* =========================================================
+       Bilingual Dictionary (JA / EN)
+       ========================================================= */
     const DICT = {
         ja: {
             _title: "さくひんばこ — 撮るだけで、小さな美術館。",
@@ -989,24 +1278,33 @@
             hero_title: "撮るだけで、<br>小さな美術館。",
             hero_lead: "保育園や学校から持ち帰る、たくさんの絵と工作。スマホでさっと撮るだけで、毎月自動で額縁に並びます。写真フォルダを消しても残る、家族のための静かな作品アーカイブ。",
             cta_play: "Google Play で手に入れる",
-            cta_preview: "展示室を試してみる ↓",
+            cta_preview: "3つの展示室を歩く ↓",
             meta_free: "完全無料・広告なし",
             meta_nologin: "アカウント登録不要",
             meta_offline: "オフライン完結",
             story_title: "捨てるのは寂しいけれど、しまい切れない。<br>写真フォルダは、子どもの笑顔だけで残したい。",
-            story_body: "さくひんばこは、片づけの罪悪感を「飾るよろこび」に変えるアプリです。面倒なログインも、写真加工の手間もいりません。撮ったその瞬間から、あなたのお子さまだけの小さな個展がひらきます。",
-            themes_eyebrow: "INTERACTIVE PREVIEW · 3 GALLERY THEMES",
+            story_body: "さくひんばこは、片づけの罪悪感を「飾るよろこび」に変えるアプリです。撮ったその瞬間から、お子さまの毎月が静かな個展の回廊になっていきます。",
+            c1: "3歳10ヶ月 · 春のお花",
+            c2: "3歳11ヶ月 · パパの車",
+            c3: "4歳0ヶ月 · にこにこ太陽",
+            c4: "4歳1ヶ月 · オレンジのねこ",
+            c5: "4歳2ヶ月 · 段ボールのおうち",
+            c6: "4歳3ヶ月 · あめあがりの虹",
             themes_title: "気分で選べる、3つの展示室。",
-            themes_lead: "下のボタンで、実際のアプリと同じ展示室の雰囲気を切り替えられます。選んだテーマは共有ポスターやA4印刷にもそのまま反映されます。",
+            themes_lead: "スクロールやクリックで空間が切り替わります。選んだテーマは共有ポスターやA4印刷にもそのまま反映されます。",
             theme_atelier: "木漏れ日のアトリエ",
+            theme_atelier_desc: "生成りリネンの壁と、温かなオーク木枠。クレヨンの発色をやさしく引き立てる既定の展示室。",
             theme_white: "ホワイトギャラリー",
+            theme_white_desc: "漆喰風の白壁とマットなチャコール額縁。現代美術館のような静けさで作品の色を際立たせます。",
             theme_night: "夜の美術館",
+            theme_night_desc: "深い暗色の壁、作品ごとに落ちるスポットライトとアンティーク真鍮の縁。特別な一枚に。",
+            scroll_hint: "↓ スクロールで3つの展示室を切り替え",
             art1_title: "にこにこ太陽",
-            art1_meta: "4歳2ヶ月",
+            art1_meta: "4歳2ヶ月 ・ 2026年11月",
             art2_title: "母の日のお花",
             art2_meta: "4歳3ヶ月 ・ 2026年12月",
             art3_title: "わたしのおうち",
-            art3_meta: "4歳3ヶ月",
+            art3_meta: "4歳3ヶ月 ・ 2026年12月",
             f1_eyebrow: "SHARE & PRINT",
             f1_title: "LINEでじいじ・ばあばへ。<br>そのままA4印刷も。",
             f1_body: "「今月の小さな美術館」を1枚の美しい9:16ポスター画像にして、いつものLINEやメッセージアプリで家族に届けられます。おじいちゃん・おばあちゃん側に専用アプリの登録やログインはいりません。",
@@ -1039,24 +1337,33 @@
             hero_title: "Turn kids’ art into<br>a quiet little museum.",
             hero_lead: "Drawings, paintings, and crafts pile up fast. Snap a photo and Sakuhinbako automatically frames them into a monthly exhibition—stored privately on your device so your camera roll stays clean.",
             cta_play: "Get it on Google Play",
-            cta_preview: "Try the gallery themes ↓",
+            cta_preview: "Walk the 3 gallery rooms ↓",
             meta_free: "Free & Ad-free",
             meta_nologin: "No Account Needed",
             meta_offline: "100% Offline-First",
             story_title: "Too precious to throw away, too many to keep.<br>Keep your camera roll for their smiles.",
-            story_body: "Sakuhinbako turns the guilt of decluttering into the quiet joy of curating. No sign-ups, no tedious editing—every drawing you capture becomes part of your child's own monthly solo exhibition.",
-            themes_eyebrow: "INTERACTIVE PREVIEW · 3 GALLERY THEMES",
+            story_body: "Sakuhinbako turns the guilt of decluttering into the quiet joy of curating. Every drawing you capture becomes part of your child's own monthly gallery corridor.",
+            c1: "3 yrs 10 mos · Spring Flower",
+            c2: "3 yrs 11 mos · Dad's Car",
+            c3: "4 yrs 0 mos · Smiling Sun",
+            c4: "4 yrs 1 mo · Orange Cat",
+            c5: "4 yrs 2 mos · Cardboard House",
+            c6: "4 yrs 3 mos · After the Rain",
             themes_title: "Three curated rooms to match the mood.",
-            themes_lead: "Switch rooms below to preview the real in-app themes. Your chosen style carries seamlessly into shareable posters and A4 printouts.",
+            themes_lead: "Scroll or tap to step between rooms. Your chosen theme carries seamlessly into shareable posters and A4 printouts.",
             theme_atelier: "Sunlit Atelier",
+            theme_atelier_desc: "Warm linen walls and architectural oak frames—our signature room that flatters every crayon stroke.",
             theme_white: "White Gallery",
+            theme_white_desc: "Plaster white walls and matte charcoal frames for a crisp contemporary museum feel.",
             theme_night: "Night Museum",
+            theme_night_desc: "Deep charcoal walls, individual spotlights, and antique brass hairlines for standout pieces.",
+            scroll_hint: "↓ SCROLL TO WALK THROUGH THE ROOMS",
             art1_title: "Smiling Sun",
-            art1_meta: "4 yrs 2 mos",
+            art1_meta: "4 yrs 2 mos · Nov 2026",
             art2_title: "Flower for Mom",
             art2_meta: "4 yrs 3 mos · Dec 2026",
             art3_title: "My Little House",
-            art3_meta: "4 yrs 3 mos",
+            art3_meta: "4 yrs 3 mos · Dec 2026",
             f1_eyebrow: "SHARE & PRINT",
             f1_title: "Share posters with family,<br>or print cleanly in A4.",
             f1_body: "Export your monthly museum as a crisp 9:16 gallery poster and send it straight to grandparents via your favorite messaging app—no account or app download required on their end.",
@@ -1103,34 +1410,149 @@
         try { localStorage.setItem("sakuhinbako_lang", safe); } catch (e) {}
     }
 
-    // Detect initial language: ?lang=en/ja > localStorage > navigator.language
     const params = new URLSearchParams(window.location.search);
-    const urlLang = params.get("lang");
     let savedLang = null;
     try { savedLang = localStorage.getItem("sakuhinbako_lang"); } catch (e) {}
     const browserLang = (navigator.language || "ja").toLowerCase().startsWith("ja") ? "ja" : "en";
-    applyLang(urlLang || savedLang || browserLang);
+    applyLang(params.get("lang") || savedLang || browserLang);
 
     document.querySelectorAll("[data-set-lang]").forEach((btn) => {
         btn.addEventListener("click", () => applyLang(btn.getAttribute("data-set-lang")));
     });
 
-    // Interactive 3-theme switcher
-    const stage = document.getElementById("themes");
-    document.querySelectorAll("[data-select-theme]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-            const theme = btn.getAttribute("data-select-theme");
-            stage.setAttribute("data-theme", theme);
-            document.querySelectorAll("[data-select-theme]").forEach((b) => {
-                const isActive = b === btn;
-                b.classList.toggle("active", isActive);
-                b.setAttribute("aria-selected", String(isActive));
-            });
+    /* =========================================================
+       3D Scrollytelling Theme Stack Controller
+       ========================================================= */
+    const THEMES = ["atelier", "white", "night"];
+    const scrollyWrapper = document.getElementById("themes");
+    const scrollySticky = document.getElementById("scrollySticky");
+    const scrollyCounter = document.getElementById("scrollyCounter");
+    const scrollyBgNum = document.getElementById("scrollyBgNum");
+    const stackCards = {
+        atelier: document.querySelector('[data-card="atelier"]'),
+        white: document.querySelector('[data-card="white"]'),
+        night: document.querySelector('[data-card="night"]'),
+    };
+    const stepButtons = Array.from(document.querySelectorAll("[data-step]"));
+    let activeThemeIndex = 0;
+
+    function setGalleryStep(index) {
+        if (index === activeThemeIndex && scrollySticky.getAttribute("data-theme") === THEMES[index]) return;
+        activeThemeIndex = index;
+        const theme = THEMES[index];
+        scrollySticky.setAttribute("data-theme", theme);
+        const numStr = "0" + (index + 1);
+        scrollyCounter.textContent = `${numStr} / 03`;
+        scrollyBgNum.textContent = numStr;
+
+        // Rotate 3D stack positions (front / mid / back)
+        const order = [THEMES[index], THEMES[(index + 1) % 3], THEMES[(index + 2) % 3]];
+        stackCards[order[0]].setAttribute("data-pos", "front");
+        stackCards[order[1]].setAttribute("data-pos", "mid");
+        stackCards[order[2]].setAttribute("data-pos", "back");
+
+        stepButtons.forEach((btn, i) => {
+            const on = i === index;
+            btn.classList.toggle("active", on);
+            btn.setAttribute("aria-selected", String(on));
         });
+    }
+
+    // Click step button or stack card to switch (and smoothly scroll on desktop)
+    function jumpToStep(index) {
+        setGalleryStep(index);
+        if (window.innerWidth > 920) {
+            const top = scrollyWrapper.offsetTop;
+            const travel = Math.max(1, scrollyWrapper.offsetHeight - window.innerHeight);
+            const targetY = top + travel * (index === 0 ? 0.08 : index === 1 ? 0.5 : 0.92);
+            window.scrollTo({ top: targetY, behavior: "smooth" });
+        }
+    }
+    stepButtons.forEach((btn, i) => btn.addEventListener("click", () => jumpToStep(i)));
+    Object.entries(stackCards).forEach(([key, card]) => {
+        card.addEventListener("click", () => jumpToStep(THEMES.indexOf(key)));
     });
 
-    // Subtle scroll reveal
-    if ("IntersectionObserver" in window) {
+    /* =========================================================
+       60fps Lerp-Smoothed Spatial Scroll Choreography Engine
+       ========================================================= */
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const progressBar = document.getElementById("scrollProgressBar");
+    const heroSection = document.getElementById("heroSection");
+    const heroBgWord = document.getElementById("heroBgWord");
+    const heroSlabMain = document.getElementById("heroSlabMain");
+    const heroFloat1 = document.getElementById("heroFloat1");
+    const heroFloat2 = document.getElementById("heroFloat2");
+    const corridorSection = document.getElementById("corridorSection");
+    const corridorTrack = document.getElementById("corridorTrack");
+    const tiltCards = Array.from(document.querySelectorAll(".tilt-card"));
+    const closingSection = document.getElementById("closingSection");
+    const closingBgWord = document.getElementById("closingBgWord");
+
+    let smoothY = window.scrollY;
+    const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+
+    function updateSpatialMotion() {
+        const targetY = window.scrollY;
+        smoothY += (targetY - smoothY) * 0.11;
+        if (Math.abs(targetY - smoothY) < 0.05) smoothY = targetY;
+
+        const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        progressBar.style.transform = `scaleX(${clamp(smoothY / docH, 0, 1)})`;
+
+        if (!prefersReduced) {
+            const vw = window.innerWidth;
+            const vh = window.innerHeight;
+
+            // 1. Hero 3D floating parallax (right column floats upward & tilts gently away from text)
+            if (vw > 920) {
+                const heroH = Math.max(1, heroSection.offsetHeight);
+                const hp = clamp(smoothY / heroH, 0, 1.2);
+                heroBgWord.style.transform = `translate3d(${-hp * 90}px, ${hp * 30}px, 0)`;
+                heroSlabMain.style.transform = `translate3d(${hp * 18}px, ${-hp * 42}px, 0) rotateY(${-7 + hp * 9}deg) rotateX(${3 + hp * 4}deg)`;
+                heroFloat1.style.transform = `translate3d(${hp * 48}px, ${-hp * 95}px, 40px) rotate(${6 + hp * 10}deg)`;
+                heroFloat2.style.transform = `translate3d(${hp * 36}px, ${-hp * 120}px, 50px) rotate(${-5 - hp * 12}deg)`;
+            }
+
+            // 2. Horizontal 3D Gallery Corridor driven by vertical scroll
+            const cRect = corridorSection.getBoundingClientRect();
+            const cProg = clamp((vh - cRect.top) / (vh + cRect.height), 0, 1);
+            const maxSlide = Math.max(0, corridorTrack.scrollWidth - vw + 80);
+            corridorTrack.style.transform = `translate3d(${-cProg * Math.min(maxSlide, 540)}px, 0, 0)`;
+
+            // 3. Sticky 3D Scrollytelling (desktop only)
+            if (vw > 920) {
+                const sTop = scrollyWrapper.offsetTop;
+                const sTravel = Math.max(1, scrollyWrapper.offsetHeight - vh);
+                const sp = clamp((smoothY - sTop) / sTravel, 0, 1);
+                const nextIdx = sp < 0.34 ? 0 : sp < 0.68 ? 1 : 2;
+                setGalleryStep(nextIdx);
+            }
+
+            // 4. Feature 3D tilt-in cards
+            tiltCards.forEach((card) => {
+                const rect = card.getBoundingClientRect();
+                const centerOffset = (rect.top + rect.height * 0.5 - vh * 0.5) / vh;
+                const c = clamp(centerOffset, -1, 1);
+                const dir = card.getAttribute("data-tilt") === "left" ? 1 : -1;
+                const rotX = c * 9;
+                const rotY = -c * 7 * dir;
+                const scale = 1 - Math.abs(c) * 0.055;
+                card.style.transform = `translate3d(0, ${c * 24}px, 0) rotateX(${rotX}deg) rotateY(${rotY}deg) scale(${scale})`;
+            });
+
+            // 5. Closing background typography gentle drift
+            const clRect = closingSection.getBoundingClientRect();
+            const clProg = clamp((vh - clRect.top) / (vh + clRect.height), 0, 1);
+            closingBgWord.style.transform = `translate(-50%, calc(-50% + ${(0.5 - clProg) * 50}px))`;
+        }
+
+        requestAnimationFrame(updateSpatialMotion);
+    }
+    requestAnimationFrame(updateSpatialMotion);
+
+    /* Reveal observer */
+    if ("IntersectionObserver" in window && !prefersReduced) {
         const io = new IntersectionObserver((entries) => {
             entries.forEach((entry) => {
                 if (entry.isIntersecting) {
@@ -1138,7 +1560,7 @@
                     io.unobserve(entry.target);
                 }
             });
-        }, { threshold: 0.12 });
+        }, { threshold: 0.14 });
         document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
     } else {
         document.querySelectorAll(".reveal").forEach((el) => el.classList.add("is-visible"));
