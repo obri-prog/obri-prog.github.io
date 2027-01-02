@@ -1,7 +1,8 @@
 // あそぶ の「なんじ？」: 止めた時計を見て、3つの時刻から選ぶ（DOM なし）。
 // まちがいの選びは、子どもが よく まちがえる形から作る。
 
-import { makeQuestion, questionTotal, timeWords, describeHands, levelById, mod } from './calc.js';
+import { makeQuestion, questionTotal, levelById, mod } from './calc.js';
+import { t, fmt } from './i18n.js';
 import { addSticker } from './store.js';
 
 /** 候補の { hour: 1〜12, minute } を 0〜719 の分に */
@@ -71,7 +72,7 @@ export function choiceKey(c) {
 
 /** 選ぶボタンの文字。はん の むずかしさでは 30ぷん を「はん」と出す */
 export function readLabel(c, level) {
-  return timeWords(c.hour, c.minute, { han: level === 'han' });
+  return fmt().time(c.hour, c.minute, { half: level === 'han' });
 }
 
 export function checkRead(state, round, key, rng = Math.random, date) {
@@ -83,5 +84,5 @@ export function checkRead(state, round, key, rng = Math.random, date) {
 
 /** まちがえたときの ヒント（針の位置） */
 export function readHint(round) {
-  return `よく みてね。${describeHands(round.total)}。`;
+  return t('hint.read', { hands: fmt().hands(round.total) });
 }

@@ -392,6 +392,7 @@ legend { font-weight: 700; padding: 0; margin-bottom: 4px; }
 .until-choices { gap: 10px; margin-bottom: 8px; }
 .until-choices[hidden] { display: none; }
 .until-choice { min-width: 96px; }
+.digital-choice { font-variant-numeric: tabular-nums; font-size: 1.3em; letter-spacing: 0.04em; }
 .until-choice[aria-disabled="true"] { opacity: 0.45; text-decoration: line-through; cursor: default; }
 
 /* ---------------------------------------------------------------- ごぜん・ごご */

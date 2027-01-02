@@ -1,7 +1,8 @@
 // あそぶ の「あと なんぷん？」（時こくと時間）。DOM を使わないのでテストで流れを確かめられる。
 // 時計は「いま」の時刻で止めておき、予定（または決めた時刻）まで あと何分かを 3つから選ぶ。
 
-import { mod, handAngles, formatTime, speakTime, minuteSuffix, untilWords, MINUTES_PER_DAY } from './calc.js';
+import { mod, handAngles, MINUTES_PER_DAY } from './calc.js';
+import { t, fmt } from './i18n.js';
 import { addSticker } from './store.js';
 
 export const UNTIL_MIN = 5;
@@ -69,34 +70,30 @@ export function checkUntil(state, round, choice, rng = Math.random, date) {
   return { correct: true, state: next, sticker, round: { ...round, answered: true } };
 }
 
-/** 長針がさす数字。「6」や「6と 7の あいだ」（0ふんは 12） */
+/** 長針がさす数字。「6」や「6と 7の あいだ」（0ふんは 12）。言語は いまの設定 */
 export function minuteMark(total) {
-  const m = mod(Math.round(total), 60);
-  if (m % 5 === 0) return String(m === 0 ? 12 : m / 5);
-  const a = Math.floor(m / 5);
-  return `${a === 0 ? 12 : a}と ${a + 1}の あいだ`;
+  return fmt().mark(total);
 }
 
 /** 画面の問題文。{ lead, ask } */
 export function untilText(round) {
-  const now = formatTime(round.start, { ampm: false });
-  const goal = formatTime(round.target, { ampm: false });
-  if (round.event) return { lead: `いまは ${now}。${round.event.name}は ${goal}。`, ask: 'あと なんぷん？' };
-  return { lead: `いまは ${now}。`, ask: `${goal}まで あと なんぷん？` };
+  const now = fmt().clock(round.start, { ampm: false });
+  const goal = fmt().clock(round.target, { ampm: false });
+  if (round.event) {
+    return { lead: t('q.until.lead.event', { now, name: round.event.name, goal }), ask: t('q.until.ask.event') };
+  }
+  return { lead: t('q.until.lead', { now }), ask: t('q.until.ask', { goal }) };
 }
 
 /** 選ぶボタンの文字「15ふん」「1じかん20ぷん」「2じかん」 */
 export function choiceLabel(m) {
-  if (m < 60) return `${m}${minuteSuffix(m)}`;
-  return untilWords(m).replace(/^あと /, '').replace(' ', '');
+  return fmt().duration(m);
 }
 
 /** まちがえたときのヒント。数字を使って 5ずつ数えるように */
 export function untilHint(round) {
-  if (round.minutes >= 60) {
-    return `ながい はりが 1しゅう すると 1じかん。みじかい はりは すうじ 1つで 1じかん。そのあと ながい はりが ${minuteMark(round.start)}から ${minuteMark(round.target)}まで すすむよ。`;
-  }
-  return `ながい はりが ${minuteMark(round.start)}から ${minuteMark(round.target)}まで すすむよ。すうじ 1つで 5ふん。`;
+  const p = { from: minuteMark(round.start), to: minuteMark(round.target) };
+  return round.minutes >= 60 ? t('hint.until.long', p) : t('hint.until', p);
 }
 
 /** 正解のあとに塗る扇形（長針の位置から、1ふん 6ど） */
@@ -107,8 +104,8 @@ export function untilArc(round) {
 
 /** 読み上げ文。画面の文とそろえる */
 export function speakUntilQuestion(round) {
-  const now = speakTime(round.start, { ampm: false });
-  const goal = speakTime(round.target, { ampm: false });
-  if (round.event) return `いまは ${now}。${round.event.name}は ${goal}。あと なんぷん？`;
-  return `いまは ${now}。${goal} まで あと なんぷん？`;
+  const now = fmt().speakClock(round.start, { ampm: false });
+  const goal = fmt().speakClock(round.target, { ampm: false });
+  if (round.event) return t('q.until.speak.event', { now, name: round.event.name, goal });
+  return t('q.until.speak', { now, goal });
 }

@@ -1,7 +1,8 @@
 // いろタイマー: 残りの分を扇形で塗り、時間がたつと小さくなる（DOM なし）。
 // 終わる時刻（エポックミリ秒）だけを保存する。通知は作らない（アプリを開いている間だけ）。
 
-import { handAngles, minuteSuffix } from './calc.js';
+import { handAngles } from './calc.js';
+import { t, fmt } from './i18n.js';
 
 export const TIMER_CHOICES = [5, 10, 15, 30];
 const MAX_MS = 24 * 60 * 60 * 1000;
@@ -46,8 +47,8 @@ export function timerArc(timer, date = new Date()) {
 /** 「タイマー あと 12ふん」。1分未満は「タイマー もうすぐ おしまい」 */
 export function timerWords(timer, nowMs = Date.now()) {
   const ms = remainingMs(timer, nowMs);
-  if (ms <= 0) return 'タイマー おしまい！';
+  if (ms <= 0) return t('timer.done');
   const m = Math.ceil(ms / 60000);
-  if (ms < 60000) return 'タイマー もうすぐ おしまい';
-  return `タイマー あと ${m}${minuteSuffix(m)}`;
+  if (ms < 60000) return t('timer.soon');
+  return t('timer.left', { until: fmt().until(m) });
 }

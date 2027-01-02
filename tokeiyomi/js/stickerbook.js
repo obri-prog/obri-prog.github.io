@@ -1,6 +1,7 @@
 // シールちょうの集計。保存の形は変えず、stickers 配列から毎回計算する（DOM なし）。
 
 import { STICKER_SHAPES, STICKER_COLORS } from './icons.js';
+import { t } from './i18n.js';
 
 export const MEDAL_EVERY = 10;
 export const KINDS_TOTAL = STICKER_SHAPES.length * STICKER_COLORS.length;
@@ -72,10 +73,10 @@ export function summarize(stickers, now = new Date()) {
 
 /** 画面に出す短い文（ひらがな中心）。配列で返し、1行ずつ出す */
 export function summaryLines(sum) {
-  if (sum.total === 0) return ['まだ シールが ないよ。あそぶと もらえるよ。'];
-  const lines = [`きょう ${sum.today}まい ／ ぜんぶで ${sum.total}まい`];
-  if (sum.streak >= 2) lines.push(`${sum.streak}にち つづけて あそんだよ。`);
-  lines.push(`つぎの メダルまで あと ${sum.toNextMedal}まい`);
+  if (sum.total === 0) return [t('stickers.none')];
+  const lines = [t('stickers.today', { today: sum.today, total: sum.total })];
+  if (sum.streak >= 2) lines.push(t('stickers.streak', { n: sum.streak }));
+  lines.push(t('stickers.next', { n: sum.toNextMedal }));
   return lines;
 }
 

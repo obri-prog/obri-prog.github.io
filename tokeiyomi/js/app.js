@@ -1,21 +1,7 @@
 // 画面の組み立て（とけい／よてい／あそぶ）
 
-import {
-  LEVELS,
-  levelById,
-  formatTime,
-  timeWords,
-  describeHands,
-  arcToNext,
-  untilWords,
-  splitTotal,
-  ampmOf,
-  speakTime,
-  speakQuestion,
-  speakUntil,
-  digitalTime,
-  dayTimeline,
-} from './calc.js';
+import { LEVELS, levelById, arcToNext, splitTotal, ampmOf, digitalTime, dayTimeline } from './calc.js';
+import { t, fmt, setLang, getLang, resolveLang, langInfo, LANGS, joinSentences, usesSpaces } from './i18n.js';
 import { createClock } from './clock.js';
 import { EVENT_ICONS, iconSvg, iconByKey, stickerSvg, uiIconSvg, zukanSvg, medalSvg, STICKER_SHAPES, STICKER_COLORS } from './icons.js';
 import { summarize, summaryLines, newlyEarned, kindIndex } from './stickerbook.js';
@@ -36,6 +22,7 @@ import {
 import { newRound, checkAnswer, isRoundStale } from './game.js';
 import { roundKey, recordAttempt, suggestNextLevel, progressRows } from './progress.js';
 import { checkRead, readLabel, readHint, choiceKey } from './readquiz.js';
+import { checkDigital, digitalLabel, digitalText, digitalHint, speakDigitalQuestion } from './digitalquiz.js';
 import { checkUntil, untilText, untilHint, untilArc, choiceLabel, speakUntilQuestion } from './until.js';
 import { createSpeaker } from './speech.js';
 import { createChime } from './sound.js';
@@ -51,6 +38,8 @@ export function init(win = window) {
   const $ = (id) => doc.getElementById(id);
   const storage = safeLocalStorage(win);
   let state = loadState(storage);
+  const navLangs = () => (win.navigator && (win.navigator.languages || [win.navigator.language])) || [];
+  setLang(resolveLang(state.settings.lang, navLangs()));
 
   function persist() {
     const ok = saveState(storage, state);
@@ -65,13 +54,35 @@ export function init(win = window) {
 
   // ================================================================ よみあげ・おと
   // よみあげ: 端末の中の日本語の声だけ（speech.js）。おと: 押したときに作る Web Audio（sound.js）
-  const speaker = createSpeaker(win, { onStatus: () => renderSpeechUi() });
+  const speaker = createSpeaker(win, { onStatus: () => renderSpeechUi(), getLang });
   const chime = createChime(win);
-  const sayLabel = `${uiIconSvg('speaker')}<span>よんで</span>`;
-  $('say-main').innerHTML = sayLabel;
-  $('say-play').innerHTML = sayLabel;
-  $('say-main').setAttribute('aria-label', 'じこくを よむ');
-  $('say-play').setAttribute('aria-label', 'もんだいを よむ');
+  function renderSayButtons() {
+    const sayLabel = `${uiIconSvg('speaker')}<span>${t('say.button')}</span>`;
+    $('say-main').innerHTML = sayLabel;
+    $('say-play').innerHTML = sayLabel;
+    $('say-main').setAttribute('aria-label', t('say.main.aria'));
+    $('say-play').setAttribute('aria-label', t('say.play.aria'));
+  }
+  renderSayButtons();
+
+  /** 文と文のあいだ（日本語は つめる、ほかは スペース） */
+  function gap() {
+    return usesSpaces() ? ' ' : '';
+  }
+
+  // ================================================================ ことば
+  // data-i18n（文字）・data-i18n-aria（aria-label）・data-i18n-ph（placeholder）を いまの言語で うめる
+  function applyStatic() {
+    const info = langInfo();
+    doc.documentElement.lang = info.htmlLang;
+    doc.title = t('app.title');
+    const desc = doc.querySelector('meta[name="description"]');
+    if (desc) desc.setAttribute('content', t('app.description'));
+    for (const el of Array.from(doc.querySelectorAll('[data-i18n]'))) el.textContent = t(el.getAttribute('data-i18n'));
+    for (const el of Array.from(doc.querySelectorAll('[data-i18n-aria]'))) el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria')));
+    for (const el of Array.from(doc.querySelectorAll('[data-i18n-ph]'))) el.setAttribute('placeholder', t(el.getAttribute('data-i18n-ph')));
+    for (const b of Array.from(doc.querySelectorAll('.btn-timer'))) b.textContent = fmt().duration(Number(b.dataset.min));
+  }
 
   function renderSpeechUi() {
     const st = speaker.status();
@@ -85,17 +96,14 @@ export function init(win = window) {
     $('set-speech').checked = state.settings.speech;
     $('set-sound').checked = state.settings.sound;
     $('set-big').checked = state.settings.big;
-    const notes = {
-      unsupported: 'この ブラウザには 読み上げの 機能が ないため、「よんで」ボタンは 出ません。',
-      none: 'この端末には 日本語の 声が 入っていないようです。外部の 声は 使わないため、「よんで」ボタンは 出ません。',
-    };
+    const notes = { unsupported: t('say.note.unsupported'), none: t('say.note.none') };
     $('set-speech-note').textContent = notes[st] || '';
   }
 
   function say(text, msgId) {
     const res = speaker.speak(text);
     $(msgId).textContent =
-      res === 'spoken' ? '' : res === 'error' ? 'いまは よめなかったよ。もういちど おしてね。' : 'この きかいでは よめないよ。';
+      res === 'spoken' ? '' : res === 'error' ? t('say.error') : t('say.novoice');
     if (res === 'novoice' || res === 'unsupported') renderSpeechUi();
   }
 
@@ -137,7 +145,7 @@ export function init(win = window) {
   // ================================================================ とけい
   let live = true; // true: いまの時刻を出す / false: 指で動かしている
   const mainClock = createClock($('clock-main'), {
-    label: 'とけい。ながい はりを うごかせます',
+    label: t('clock.main.label'),
     total: nowTotal(),
     step: state.settings.step,
     onChange: (total, how) => {
@@ -153,14 +161,14 @@ export function init(win = window) {
     if (badge.getAttribute('data-ampm') !== ap.key) {
       badge.setAttribute('data-ampm', ap.key);
       $('main-ampm-icon').innerHTML = uiIconSvg(ap.key === 'gozen' ? 'sun' : 'moon');
-      $('main-ampm-text').textContent = ap.label;
     }
-    $('main-time').textContent = formatTime(total, { ampm: false });
+    $('main-ampm-text').textContent = fmt().ampmLabel(total);
+    $('main-time').textContent = fmt().clock(total, { ampm: false });
     const dig = digitalTime(total, state.settings.digital);
     $('main-digital').textContent = dig;
     $('main-digital').hidden = !dig;
-    $('main-hands').textContent = describeHands(total);
-    $('main-mode').textContent = live ? 'いまの じこく' : 'はりを うごかしているよ';
+    $('main-hands').textContent = fmt().hands(total);
+    $('main-mode').textContent = live ? t('main.live') : t('main.moving');
     $('btn-now').hidden = live;
     const timerOn = !!state.timer && !isDone(state.timer);
     $('btn-timer-stop').hidden = !timerOn;
@@ -175,10 +183,10 @@ export function init(win = window) {
       const arc = arcToNext(total, state.events);
       mainClock.setSector(arc);
       if (arc) {
-        const when = arc.tomorrow ? 'あしたの ' : '';
-        $('main-next').textContent = `${when}${arc.event.name}まで ${untilWords(arc.minutesUntil)}`;
+        const when = arc.tomorrow ? t('main.next.tomorrow') : '';
+        $('main-next').textContent = t('main.next', { when, name: arc.event.name, until: fmt().until(arc.minutesUntil) });
       } else {
-        $('main-next').textContent = 'よていを いれると、つぎの よていまでを いろで ぬるよ。';
+        $('main-next').textContent = t('main.next.none');
       }
     } else {
       mainClock.setSector(null);
@@ -192,16 +200,17 @@ export function init(win = window) {
   function renderDay() {
     const rows = dayTimeline(nowTotal(), state.events);
     $('day').hidden = rows.length === 0;
-    const key = JSON.stringify(rows.map((r) => [r.event.id, r.event.time, r.event.name, r.event.icon, r.state]));
+    const key = getLang() + JSON.stringify(rows.map((r) => [r.event.id, r.event.time, r.event.name, r.event.icon, r.state]));
     if (key === dayKey) return; // 1分ごとの tick で 作りなおさない（フォーカスを消さない）
     dayKey = key;
-    const mark = { done: 'おわった', next: 'つぎ', later: '' };
+    const mark = { done: t('day.done'), next: t('day.next'), later: '' };
     $('day-list').innerHTML = rows
       .map((r) => {
         const e = r.event;
-        const when = r.tomorrow ? 'あした ' : '';
-        const label = `${e.name} ${formatTime(e.time)}${mark[r.state] ? `（${when}${mark[r.state]}）` : ''}。はりを うごかす`;
-        return `<li class="day-item is-${r.state}"><button type="button" class="day-btn" data-time="${e.time}" aria-label="${escapeHtml(label)}">${iconSvg(e.icon, 'ev-icon day-icon')}<span class="day-name">${escapeHtml(e.name)}</span><span class="day-time">${formatTime(e.time, { ampm: false })}</span><span class="day-mark">${mark[r.state] ? when + mark[r.state] : ''}</span></button></li>`;
+        const when = r.tomorrow ? t('day.tomorrow') : '';
+        const m = mark[r.state] ? t('day.label.mark', { mark: when + mark[r.state] }) : '';
+        const label = t('day.label', { name: e.name, time: fmt().clock(e.time), mark: m });
+        return `<li class="day-item is-${r.state}"><button type="button" class="day-btn" data-time="${e.time}" aria-label="${escapeHtml(label)}">${iconSvg(e.icon, 'ev-icon day-icon')}<span class="day-name">${escapeHtml(e.name)}</span><span class="day-time">${escapeHtml(fmt().clock(e.time, { ampm: false }))}</span><span class="day-mark">${mark[r.state] ? when + mark[r.state] : ''}</span></button></li>`;
       })
       .join('');
   }
@@ -228,7 +237,7 @@ export function init(win = window) {
     state = { ...state, timer: null };
     persist();
     if (!justNow) return;
-    timerDoneText = 'タイマー おしまい！';
+    timerDoneText = t('timer.done');
     timerDoneAt = Date.now();
     if (state.settings.sound) chime.play(); // はじめる を押したときに用意してあれば鳴る
   }
@@ -271,12 +280,15 @@ export function init(win = window) {
   });
   $('say-main').addEventListener('click', () => {
     const total = mainClock.getTotal();
-    let text = speakTime(total);
+    let text = fmt().speakClock(total);
     if (live && state.timer && !isDone(state.timer)) {
-      text += `。タイマー ${speakUntil(Math.ceil(remainingMs(state.timer) / 60000))}`;
+      text = joinSentences(text, t('timer.left', { until: fmt().speakUntil(Math.ceil(remainingMs(state.timer) / 60000)) }));
     } else if (live) {
       const arc = arcToNext(total, state.events);
-      if (arc) text += `。${arc.tomorrow ? 'あしたの ' : ''}${arc.event.name}まで ${speakUntil(arc.minutesUntil)}`;
+      if (arc) {
+        const when = arc.tomorrow ? t('main.next.tomorrow') : '';
+        text = joinSentences(text, t('main.next', { when, name: arc.event.name, until: fmt().speakUntil(arc.minutesUntil) }));
+      }
     }
     say(text, 'say-main-msg');
   });
@@ -305,7 +317,7 @@ export function init(win = window) {
   const grid = $('icon-grid');
   grid.innerHTML = EVENT_ICONS.map(
     (ic) =>
-      `<label class="icon-opt"><input type="radio" name="icon" value="${ic.key}">${iconSvg(ic.key)}<span>${ic.label}</span></label>`
+      `<label class="icon-opt"><input type="radio" name="icon" value="${ic.key}">${iconSvg(ic.key)}<span data-i18n="icon.${ic.key}">${t(`icon.${ic.key}`)}</span></label>`
   ).join('');
   const iconInputs = () => Array.from(grid.querySelectorAll('input[name="icon"]'));
   function setPickedIcon(key) {
@@ -330,13 +342,13 @@ export function init(win = window) {
         (ev) => `<li class="event">
   <span class="event-icon">${iconSvg(ev.icon)}</span>
   <span class="event-name">${escapeHtml(ev.name)}</span>
-  <span class="event-time">${formatTime(ev.time)}</span>
+  <span class="event-time">${escapeHtml(fmt().clock(ev.time))}</span>
   <span class="event-actions">
-    <button type="button" class="btn btn-small" data-edit="${ev.id}" aria-label="${escapeHtml(ev.name)}を なおす">なおす</button>
+    <button type="button" class="btn btn-small" data-edit="${ev.id}" aria-label="${escapeHtml(t('event.edit.aria', { name: ev.name }))}">${t('event.edit')}</button>
     ${
       armedDeleteId === ev.id
-        ? `<button type="button" class="btn btn-small btn-danger is-armed" data-del="${ev.id}" aria-label="${escapeHtml(ev.name)}を ほんとうに けす">もういちど おすと けす</button>`
-        : `<button type="button" class="btn btn-small" data-del="${ev.id}" aria-label="${escapeHtml(ev.name)}を けす">けす</button>`
+        ? `<button type="button" class="btn btn-small btn-danger is-armed" data-del="${ev.id}" aria-label="${escapeHtml(t('event.del.armed.aria', { name: ev.name }))}">${t('event.del.armed')}</button>`
+        : `<button type="button" class="btn btn-small" data-del="${ev.id}" aria-label="${escapeHtml(t('event.del.aria', { name: ev.name }))}">${t('event.del')}</button>`
     }
   </span>
 </li>`
@@ -351,7 +363,7 @@ export function init(win = window) {
     $('event-empty').hidden = state.events.length > 0;
     const full = state.events.length >= MAX_EVENTS && editingId === null;
     $('btn-save').disabled = full;
-    if (full) $('form-msg').textContent = 'よていは 6こ まで です。';
+    if (full) $('form-msg').textContent = t('form.full');
   }
 
   // 予定の「けす」は 2回おし（1回目で「もういちど おすと けす」に変わる）。
@@ -380,7 +392,7 @@ export function init(win = window) {
       }, ARM_DELETE_MS);
       renderEvents();
       focusDeleteButton(id);
-      $('list-msg').textContent = `「${ev.name}」を けすときは、もういちど おしてね。`;
+      $('list-msg').textContent = t('event.del.ask', { name: ev.name });
       return;
     }
     disarmDelete();
@@ -388,7 +400,7 @@ export function init(win = window) {
     if (editingId === id) resetForm();
     persist();
     renderAll();
-    $('list-msg').textContent = `「${ev.name}」を けしたよ。`;
+    $('list-msg').textContent = t('event.del.done', { name: ev.name });
   }
 
   function startEdit(id) {
@@ -399,8 +411,7 @@ export function init(win = window) {
     setPickedIcon(ev.icon);
     $('ev-name').value = ev.name;
     $('ev-time').value = toTimeInput(ev.time);
-    $('form-title').textContent = 'よていを なおす';
-    $('btn-save').textContent = 'なおす';
+    renderFormTitles();
     $('btn-save').disabled = false;
     $('btn-cancel').hidden = false;
     $('form-msg').textContent = '';
@@ -410,9 +421,12 @@ export function init(win = window) {
   function resetForm() {
     editingId = null;
     $('ev-name').value = '';
-    $('form-title').textContent = 'よていを いれる';
-    $('btn-save').textContent = 'いれる';
+    renderFormTitles();
     $('btn-cancel').hidden = true;
+  }
+  function renderFormTitles() {
+    $('form-title').textContent = editingId ? t('form.edit.title') : t('form.add.title');
+    $('btn-save').textContent = editingId ? t('form.edit') : t('form.add');
   }
   $('btn-cancel').addEventListener('click', () => {
     resetForm();
@@ -424,21 +438,21 @@ export function init(win = window) {
     e.preventDefault();
     const time = parseTimeInput($('ev-time').value);
     if (time === null) {
-      $('form-msg').textContent = 'じかんを いれてね。';
+      $('form-msg').textContent = t('form.notime');
       return;
     }
     const fields = { icon: pickedIcon, name: $('ev-name').value, time };
     const res = editingId ? updateEvent(state, editingId, fields) : addEvent(state, fields);
     if (!res.ok) {
-      $('form-msg').textContent = res.error === 'full' ? 'よていは 6こ まで です。' : 'じかんを いれてね。';
+      $('form-msg').textContent = res.error === 'full' ? t('form.full') : t('form.notime');
       return;
     }
     state = res.state;
     persist();
-    const verb = editingId ? 'なおしたよ' : 'いれたよ';
+    const key = editingId ? 'form.edited' : 'form.added';
     resetForm();
     renderAll();
-    $('form-msg').textContent = `「${res.event.name} ${formatTime(res.event.time)}」を ${verb}。`;
+    $('form-msg').textContent = t(key, { name: res.event.name, time: fmt().clock(res.event.time) });
   });
 
   $('btn-starter').addEventListener('click', () => {
@@ -447,7 +461,7 @@ export function init(win = window) {
     state = res.state;
     persist();
     renderAll();
-    $('list-msg').textContent = `よくある よていを ${res.added}こ いれたよ。じかんは なおせるよ。`;
+    $('list-msg').textContent = t('yotei.starter.done', { n: res.added });
     const first = $('event-list').querySelector('button');
     if (first) first.focus();
   });
@@ -461,18 +475,18 @@ export function init(win = window) {
   $('btn-clear-stickers').addEventListener('click', () => {
     const hasRecord = progressRows(state.progress).length > 0;
     if (state.stickers.length === 0 && !hasRecord) {
-      $('clear-msg').textContent = 'シールも きろくも まだ ありません。';
+      $('clear-msg').textContent = t('clear.nothing');
       return;
     }
     $('clear-msg').textContent = '';
-    $('clear-q').textContent = `シール ${state.stickers.length}まいと きろくを ぜんぶ けします。もとに もどせません。けしますか？`;
+    $('clear-q').textContent = t('clear.ask', { n: state.stickers.length });
     $('clear-confirm').hidden = false;
     $('btn-clear-stickers').hidden = true;
     $('clear-no').focus();
   });
   $('clear-no').addEventListener('click', () => {
     closeClearConfirm(true);
-    $('clear-msg').textContent = 'けさなかったよ。';
+    $('clear-msg').textContent = t('clear.kept');
   });
   $('clear-yes').addEventListener('click', () => {
     state = clearStickers(state);
@@ -480,7 +494,7 @@ export function init(win = window) {
     renderStickers();
     renderProgress();
     closeClearConfirm(true);
-    $('clear-msg').textContent = 'シールと きろくを ぜんぶ けしました。';
+    $('clear-msg').textContent = t('clear.done');
   });
   $('parents').addEventListener('toggle', () => {
     if (!$('parents').open) closeClearConfirm(false);
@@ -517,10 +531,22 @@ export function init(win = window) {
   });
   applyBig();
 
+  // ことば（おうちの かたへ）。auto は端末の言語に合わせる
+  const langSelect = $('set-lang');
+  langSelect.innerHTML =
+    `<option value="auto">${escapeHtml(t('settings.lang.auto'))}</option>` +
+    LANGS.map((l) => `<option value="${l.id}" lang="${l.htmlLang}">${escapeHtml(l.name)}</option>`).join('');
+  langSelect.value = state.settings.lang;
+  langSelect.addEventListener('change', () => {
+    state = setSettings(state, { lang: langSelect.value });
+    persist();
+    applyLanguage();
+  });
+
   // ================================================================ あそぶ
   let round = null;
   const playClock = createClock($('clock-play'), {
-    label: 'もんだいの とけい。ながい はりを うごかして あわせよう',
+    label: t('clock.play.label'),
     total: 0,
     step: 5,
     showAmPm: false,
@@ -529,12 +555,12 @@ export function init(win = window) {
     },
     // 正解のあとは針が止まる。さわったら「つぎの もんだい」を教える
     onLockedPress: () => {
-      if (round && (round.kind === 'until' || round.kind === 'read') && !round.answered) {
-        $('feedback').textContent = 'この もんだいは はりを うごかさないよ。したの ボタンから えらんでね。';
+      if (isChoiceRound(round) && !round.answered) {
+        $('feedback').textContent = t('fb.choose');
         return;
       }
       if (!round || !round.answered) return;
-      $('feedback').textContent = `${correctText} はりは とまっているよ。「つぎの もんだい」を おしてね。`;
+      $('feedback').textContent = t('fb.locked', { correct: correctText });
       const next = $('btn-next');
       next.classList.remove('nudge');
       void next.offsetWidth; // アニメーションをもう一度うごかす
@@ -542,9 +568,13 @@ export function init(win = window) {
     },
   });
   let correctText = '';
+  /** ボタンから選ぶ問題（時計は止めて見せる） */
+  function isChoiceRound(r) {
+    return !!(r && (r.kind === 'until' || r.kind === 'read' || r.kind === 'digital'));
+  }
 
   $('level-row').innerHTML = LEVELS.map(
-    (l) => `<label class="pill"><input type="radio" name="level" value="${l.id}"><span>${l.label}</span></label>`
+    (l) => `<label class="pill"><input type="radio" name="level" value="${l.id}"><span data-i18n="level.${l.id}">${t(`level.${l.id}`)}</span></label>`
   ).join('');
   const radios = (name) => Array.from(doc.querySelectorAll(`input[name="${name}"]`));
 
@@ -586,10 +616,22 @@ export function init(win = window) {
   }
 
   function renderQuestion() {
+    if (round.kind === 'digital') {
+      const d = digitalText(round);
+      $('q-icon').innerHTML = uiIconSvg(ampmOf(round.total).key === 'gozen' ? 'sun' : 'moon');
+      $('q-lead').textContent = d.lead;
+      $('q-time').textContent = d.ask;
+      $('until-choices').innerHTML = round.choices
+        .map((v) => `<button type="button" class="btn btn-big until-choice digital-choice" data-v="${v}">${digitalLabel(v)}</button>`)
+        .join('');
+      renderDigitalQ();
+      renderPlayButtons();
+      return;
+    }
     if (round.kind === 'read') {
       $('q-icon').innerHTML = '';
-      $('q-lead').textContent = 'この とけいは なんじ？';
-      $('q-time').textContent = 'したから えらんでね';
+      $('q-lead').textContent = t('q.read');
+      $('q-time').textContent = t('q.read.sub');
       $('until-choices').innerHTML = round.choices
         .map((c) => `<button type="button" class="btn btn-big until-choice" data-v="${choiceKey(c)}">${readLabel(c, round.level)}</button>`)
         .join('');
@@ -611,15 +653,14 @@ export function init(win = window) {
     }
     $('until-choices').innerHTML = '';
     const { q, event } = round;
-    const words = timeWords(q.hour, q.minute, { han: q.minute === 30 && !event });
     if (event) {
       $('q-icon').innerHTML = iconSvg(event.icon, 'ev-icon q-svg');
-      $('q-lead').textContent = `${event.name}の じかんに あわせよう`;
-      $('q-time').textContent = `${q.morning ? 'ごぜん' : 'ごご'} ${words}`;
+      $('q-lead').textContent = t('q.set.event', { name: event.name });
+      $('q-time').textContent = fmt().clock(event.time, { ampm: true });
     } else {
       $('q-icon').innerHTML = '';
-      $('q-lead').textContent = 'この じかんに あわせよう';
-      $('q-time').textContent = words;
+      $('q-lead').textContent = t('q.set');
+      $('q-time').textContent = fmt().time(q.hour, q.minute, { half: q.minute === 30 });
     }
     renderDigitalQ();
     renderPlayButtons();
@@ -629,7 +670,9 @@ export function init(win = window) {
   function renderDigitalQ() {
     const mode = state.settings.digital;
     let text = '';
-    if (round && round.kind === 'until') {
+    if (round && round.kind === 'digital') {
+      text = ''; // 答えになってしまうので出さない
+    } else if (round && round.kind === 'until') {
       const a = digitalTime(round.start, mode);
       const b = digitalTime(round.target, mode);
       text = a && b ? `${a} → ${b}` : '';
@@ -643,12 +686,12 @@ export function init(win = window) {
   // 答え合わせ前: 「できた」「べつの もんだい」。正解のあと: 「つぎの もんだい」だけを大きく
   function renderPlayButtons() {
     const done = !!(round && round.answered);
-    const choose = !!(round && (round.kind === 'until' || round.kind === 'read'));
+    const choose = isChoiceRound(round);
     $('btn-check').hidden = done || choose;
     $('btn-check').disabled = done || choose;
     $('until-choices').hidden = !choose || done;
     const next = $('btn-next');
-    next.textContent = done ? 'つぎの もんだい' : 'べつの もんだい';
+    next.textContent = done ? t('play.next') : t('play.other');
     next.classList.toggle('btn-primary', done);
     next.classList.toggle('btn-big', done);
     $('clock-play').classList.toggle('is-done', done);
@@ -660,11 +703,11 @@ export function init(win = window) {
     playClock.setStep(round.step);
     playClock.setSector(null);
     // あと なんぷん・なんじ？: 時計は止めて見せるだけ
-    playClock.setInteractive(round.kind !== 'until' && round.kind !== 'read');
-    playClock.setTotal(round.kind === 'read' ? round.total : round.start);
+    playClock.setInteractive(!isChoiceRound(round));
+    playClock.setTotal(round.kind === 'read' || round.kind === 'digital' ? round.total : round.start);
     const sourceNote =
       state.settings.source === 'events' && state.events.length === 0
-        ? 'よていが ないので、いろいろな じかんを だすよ。'
+        ? t('q.noevents')
         : '';
     $('feedback').textContent = sourceNote;
     $('say-play-msg').textContent = '';
@@ -692,10 +735,10 @@ export function init(win = window) {
     renderProgress();
     if (res.correct) {
       const { hour, minute } = splitTotal(answer);
-      const words = timeWords(hour % 12 || 12, minute);
-      const who = round.event ? `${round.event.name}は ` : '';
-      correctText = `せいかい！ ${who}${words}。`;
-      $('feedback').textContent = `${correctText}シールを 1まい もらったよ。${res.sticker ? awardText(before) : ''}`;
+      const words = fmt().time(hour % 12 || 12, minute);
+      const who = round.event ? t('fb.correct.who', { name: round.event.name }) : '';
+      correctText = t('fb.correct', { who, words });
+      $('feedback').textContent = `${correctText}${gap()}${t('fb.sticker')}${res.sticker ? awardText(before) : ''}`;
       if (!attempt.already) offerLevelUp(key);
       playClock.setInteractive(false);
       if (res.sticker && state.settings.sound) chime.play(); // ボタンを押したときなので音を鳴らせる
@@ -703,9 +746,9 @@ export function init(win = window) {
       renderPlayButtons();
       $('btn-next').focus();
     } else {
-      const far = res.hint.minutes > 15;
-      const way = res.hint.direction === 'forward' ? 'すすめて' : 'もどして';
-      $('feedback').textContent = `おしい！ ながい はりを ${far ? 'もっと' : 'すこし'} ${way}みよう。`;
+      const far = res.hint.minutes > 15 ? 'far' : 'near';
+      const way = res.hint.direction === 'forward' ? 'fwd' : 'back';
+      $('feedback').textContent = t(`fb.hint.${far}.${way}`);
     }
   });
   $('btn-next').addEventListener('click', nextQuestion);
@@ -717,7 +760,7 @@ export function init(win = window) {
     const next = suggestNextLevel(state.progress, key);
     if (!next) return;
     levelUpTo = next.id;
-    $('level-up-text').textContent = `${state.progress[key].streak}もん つづけて できたね。つぎは「${next.label}」に ちょうせん する？`;
+    $('level-up-text').textContent = t('play.levelup', { n: state.progress[key].streak, level: t(`level.${next.id}`) });
     $('level-up').hidden = false;
   }
   function hideLevelUp() {
@@ -747,31 +790,34 @@ export function init(win = window) {
   function awardText(before) {
     const got = newlyEarned(before, summarize(state.stickers));
     let extra = '';
-    if (got.complete) extra += 'ずかんが ぜんぶ そろったよ！';
-    else if (got.kind) extra += 'ずかんに あたらしい しゅるい！';
-    if (got.medal) extra += 'メダルも もらったよ！';
+    const sp = gap();
+    if (got.complete) extra += sp + t('fb.complete');
+    else if (got.kind) extra += sp + t('fb.newkind');
+    if (got.medal) extra += sp + t('fb.medal');
     return extra;
   }
 
   // あと なんぷん: 3つの ボタンから えらぶ
   $('until-choices').addEventListener('click', (e) => {
     const btn = e.target.closest('.until-choice');
-    if (!btn || !round || round.answered || (round.kind !== 'until' && round.kind !== 'read')) return;
+    if (!btn || !round || round.answered || !isChoiceRound(round)) return;
     if (btn.getAttribute('aria-disabled') === 'true') return; // もう えらんだ まちがい
     const choice = Number(btn.dataset.v);
     const before = summarize(state.stickers);
     const attempt = { missed: !!round.missed, already: !!round.answered };
     const isRead = round.kind === 'read';
-    const res = isRead ? checkRead(state, round, choice) : checkUntil(state, round, choice);
+    const isDigital = round.kind === 'digital';
+    const res = isDigital ? checkDigital(state, round, choice) : isRead ? checkRead(state, round, choice) : checkUntil(state, round, choice);
     const key = roundKey(round, state.settings);
     round = res.correct ? res.round : { ...res.round, missed: true };
     state = { ...res.state, progress: recordAttempt(res.state.progress, key, { ...attempt, correct: res.correct }) };
     persist();
     renderProgress();
     if (res.correct) {
-      correctText = isRead ? `せいかい！ ${readLabel(round.q, round.level)}。` : `せいかい！ ${choiceLabel(round.minutes)}。`;
-      $('feedback').textContent = `${correctText}シールを 1まい もらったよ。${res.sticker ? awardText(before) : ''}`;
-      if (!isRead) playClock.setSector(untilArc(round));
+      const words = isDigital ? digitalLabel(round.total) : isRead ? readLabel(round.q, round.level) : choiceLabel(round.minutes);
+      correctText = t('fb.correct', { who: '', words });
+      $('feedback').textContent = `${correctText}${gap()}${t('fb.sticker')}${res.sticker ? awardText(before) : ''}`;
+      if (round.kind === 'until') playClock.setSector(untilArc(round));
       if (res.sticker && state.settings.sound) chime.play();
       renderStickers(!!res.sticker);
       renderPlayButtons();
@@ -779,7 +825,7 @@ export function init(win = window) {
     } else {
       // disabled にすると キーボードの人のフォーカスが消えるので、aria-disabled と見た目だけ変える
       btn.setAttribute('aria-disabled', 'true');
-      $('feedback').textContent = `おしい！ ${isRead ? readHint(round) : untilHint(round)}`;
+      $('feedback').textContent = t('fb.miss', { hint: isDigital ? digitalHint(round) : isRead ? readHint(round) : untilHint(round) });
     }
   });
   $('say-play').addEventListener('click', () => {
@@ -787,9 +833,13 @@ export function init(win = window) {
     const text =
       round.kind === 'until'
         ? speakUntilQuestion(round)
-        : round.kind === 'read'
-          ? 'この とけいは なんじ？ したから えらんでね。'
-          : speakQuestion(round.q, round.event ? round.event.name : '');
+        : round.kind === 'digital'
+          ? speakDigitalQuestion(round)
+          : round.kind === 'read'
+          ? t('q.read.speak')
+          : round.event
+            ? t('q.set.event.speak', { name: round.event.name, time: fmt().speakClock(round.event.time, { ampm: true }) })
+            : t('q.set.speak', { time: fmt().speakTimeHM(round.q.hour, round.q.minute, { half: round.q.minute === 30 }) });
     say(text, 'say-play-msg');
   });
 
@@ -802,8 +852,8 @@ export function init(win = window) {
       sum.medals === 0
         ? ''
         : Array.from({ length: medals }, () => `<span class="medal-cell">${medalSvg()}</span>`).join('') +
-          `<span class="medal-count">メダル ${sum.medals}こ</span>`;
-    $('zukan-title').textContent = `ずかん（${sum.kindsCount} / ${sum.kindsTotal}しゅるい）`;
+          `<span class="medal-count">${t('stickers.medals', { n: sum.medals })}</span>`;
+    $('zukan-title').textContent = t('stickers.zukan', { have: sum.kindsCount, all: sum.kindsTotal });
     const lastKind = justGot && all.length ? kindIndex(all[all.length - 1]) : -1;
     const cells = [];
     for (let s = 0; s < STICKER_SHAPES.length; s++) {
@@ -814,7 +864,7 @@ export function init(win = window) {
       }
     }
     $('zukan-grid').innerHTML = cells.join('');
-    $('sticker-count').textContent = all.length === 0 ? '' : `さいきんの ${Math.min(all.length, STICKERS_SHOWN)}まい`;
+    $('sticker-count').textContent = all.length === 0 ? '' : t('stickers.recent', { n: Math.min(all.length, STICKERS_SHOWN) });
     const shown = all.slice(-STICKERS_SHOWN);
     $('sticker-grid').innerHTML = shown
       .map((s, i) => `<span class="sticker-cell${justGot && i === shown.length - 1 ? ' is-new' : ''}">${stickerSvg(s)}</span>`)
@@ -828,6 +878,28 @@ export function init(win = window) {
     renderChoices();
   }
 
+  /** 言語を変えたとき: 決まった文を入れかえ、ぜんぶ描きなおす */
+  function applyLanguage() {
+    setLang(resolveLang(state.settings.lang, navLangs()));
+    speaker.cancel();
+    applyStatic();
+    renderSayButtons();
+    langSelect.options[0].textContent = t('settings.lang.auto');
+    mainClock.setLabel(t('clock.main.label'));
+    playClock.setLabel(t('clock.play.label'));
+    renderFormTitles();
+    dayKey = '';
+    renderAll();
+    renderStickers();
+    renderProgress();
+    renderSpeechUi();
+    if (round) {
+      renderQuestion();
+      $('feedback').textContent = '';
+    }
+  }
+
+  applyStatic();
   renderStep();
   renderAll();
   renderStickers();

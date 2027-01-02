@@ -1,7 +1,7 @@
 // とけいよみ Service Worker: アプリ本体を先に保存して、オフラインでも開けるようにする。
 // ファイルを変えたら CACHE_VERSION を 1 つ上げる（古い保存は activate で消える）。
 
-const CACHE_VERSION = 16;
+const CACHE_VERSION = 20;
 const CACHE_NAME = `tokeiyomi-v${CACHE_VERSION}`;
 
 const ASSETS = [
@@ -17,6 +17,15 @@ const ASSETS = [
   './js/sound.js',
   './js/speech.js',
   './js/store.js',
+  './js/digitalquiz.js',
+  './js/i18n.js',
+  './js/timefmt.js',
+  './js/lang/ja.js',
+  './js/lang/en.js',
+  './js/lang/zh.js',
+  './js/lang/ko.js',
+  './js/lang/es.js',
+  './js/lang/fr.js',
   './js/readquiz.js',
   './js/timer.js',
   './js/progress.js',
