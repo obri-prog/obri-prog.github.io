@@ -1159,5 +1159,12 @@
   });
 })();
 </script>
+<script>
+  // 全作品一覧の「開く →」リンクに、読み上げ用の名前（例:「スロメーターを開く」）を付ける
+  document.querySelectorAll('.more-apps li').forEach(function(li){
+    var name=li.querySelector('b'), a=li.querySelector('a');
+    if(name&&a&&!a.hasAttribute('aria-label')) a.setAttribute('aria-label', name.textContent.trim()+'を開く（新しいタブ）');
+  });
+</script>
 </body>
 </html>
