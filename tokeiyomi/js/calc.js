@@ -215,6 +215,7 @@ export function sectorPath(cx, cy, r, start, sweep) {
 export const LEVELS = [
   { id: 'choudo', label: 'ちょうど', step: 5 },
   { id: 'han', label: 'はん', step: 5 },
+  { id: 'quarter', label: '15ふん', step: 5 },
   { id: 'go', label: '5ふん', step: 5 },
   { id: 'ippun', label: '1ぷん', step: 1 },
 ];
@@ -228,6 +229,8 @@ export function minutesForLevel(levelId) {
   switch (levelById(levelId).id) {
     case 'han':
       return [30];
+    case 'quarter':
+      return [15, 30, 45];
     case 'go':
       return Array.from({ length: 12 }, (_, i) => i * 5);
     case 'ippun':

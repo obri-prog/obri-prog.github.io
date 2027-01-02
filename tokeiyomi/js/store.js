@@ -1,7 +1,8 @@
 // 保存まわり。保存先は localStorage だけ（外には送らない）。
 // 読み込んだ値は必ず sanitizeState を通す。壊れた値・古い値・手で書き換えた値でも画面を止めない。
 
-import { ICON_KEYS, STICKER_SHAPES, STICKER_COLORS, iconByKey } from './icons.js';
+import { ICON_KEYS, STICKER_SHAPES, STICKER_COLORS } from './icons.js';
+import { t, LANG_IDS } from './i18n.js';
 import { LEVELS } from './calc.js';
 import { emptyProgress, sanitizeProgress } from './progress.js';
 import { sanitizeTimer } from './timer.js';
@@ -10,7 +11,7 @@ export const STORAGE_KEY = 'tokeiyomi.v1';
 export const MAX_EVENTS = 6;
 export const MAX_NAME = 10;
 export const MAX_STICKERS = 500;
-const SOURCES = ['random', 'events', 'until', 'read'];
+const SOURCES = ['random', 'events', 'until', 'read', 'digital'];
 export const DIGITAL_MODES = ['off', '12', '24'];
 
 export function defaultState() {
@@ -22,7 +23,7 @@ export function defaultState() {
     timer: null, // いろタイマーの おわる時刻 { end }（ミリ秒）
     // speech: 「よんで」ボタン、sound: せいかいの おと（どちらも既定は オン）
     // big: もじを おおきく（既定は オフ）
-    settings: { step: 5, level: LEVELS[0].id, source: 'random', speech: true, sound: true, big: false, digital: 'off', untilHard: false },
+    settings: { step: 5, level: LEVELS[0].id, source: 'random', speech: true, sound: true, big: false, digital: 'off', untilHard: false, lang: 'auto' },
   };
 }
 
@@ -51,7 +52,7 @@ export function newId() {
 function sanitizeEvent(raw) {
   if (!isObject(raw) || !isTime(raw.time)) return null;
   const icon = ICON_KEYS.includes(raw.icon) ? raw.icon : 'sonota';
-  const name = cleanName(raw.name) || iconByKey(icon).label;
+  const name = cleanName(raw.name) || t(`icon.${icon}`);
   const id = typeof raw.id === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(raw.id) ? raw.id : null;
   return { id, icon, name, time: raw.time };
 }
@@ -96,6 +97,7 @@ export function sanitizeState(raw) {
     big: s.big === true,
     digital: DIGITAL_MODES.includes(s.digital) ? s.digital : 'off',
     untilHard: s.untilHard === true,
+    lang: LANG_IDS.includes(s.lang) ? s.lang : 'auto',
   };
 
   return { version: 1, events: sortEvents(events), stickers, progress: sanitizeProgress(raw.progress), timer: sanitizeTimer(raw.timer), settings };

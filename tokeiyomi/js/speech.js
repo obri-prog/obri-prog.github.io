@@ -2,18 +2,27 @@
 // 外に送る声（オンラインの声）は選ばない。声を決めずに読ませると端末が外の声を使うことがあるので、
 // 声が見つからないときは読まない。
 
-/** 声の一覧から、端末の中の日本語の声を 1 つ選ぶ。無ければ null */
-export function pickLocalJapaneseVoice(voices) {
+/** 言語ごとに、先に選ぶ地域（ja → ja-JP など） */
+const PREFERRED = { ja: 'ja-jp', en: 'en-us', zh: 'zh-cn', ko: 'ko-kr', es: 'es-es', fr: 'fr-fr' };
+
+/** 声の一覧から、端末の中の その言語の声を 1 つ選ぶ。無ければ null */
+export function pickLocalVoice(voices, lang = 'ja') {
   if (!Array.isArray(voices)) return null;
-  const ja = voices.filter(
-    (v) =>
-      v &&
-      v.localService === true &&
-      typeof v.lang === 'string' &&
-      /^ja(?:[-_]|$)/i.test(v.lang.trim())
+  const base = String(lang).toLowerCase().split(/[-_]/)[0];
+  const re = new RegExp(`^${base}(?:[-_]|$)`, 'i');
+  const list = voices.filter((v) => v && v.localService === true && typeof v.lang === 'string' && re.test(v.lang.trim()));
+  if (list.length === 0) return null;
+  const pref = PREFERRED[base];
+  return (
+    list.find((v) => v.default === true) ||
+    (pref && list.find((v) => v.lang.trim().toLowerCase().replace('_', '-') === pref)) ||
+    list[0]
   );
-  if (ja.length === 0) return null;
-  return ja.find((v) => v.default === true) || ja.find((v) => /^ja[-_]jp$/i.test(v.lang.trim())) || ja[0];
+}
+
+/** 端末の中の日本語の声（前からある名前） */
+export function pickLocalJapaneseVoice(voices) {
+  return pickLocalVoice(voices, 'ja');
 }
 
 function listVoices(synth) {
@@ -30,7 +39,8 @@ function listVoices(synth) {
  * status(): 'unsupported'（読み上げが無い）/ 'unknown'（声の一覧がまだ来ていない）/ 'none'（日本語の声が無い）/ 'ok'
  * speak(text): 'spoken' / 'novoice' / 'unsupported' / 'error'
  */
-export function createSpeaker(win, { onStatus } = {}) {
+export function createSpeaker(win, { onStatus, getLang } = {}) {
+  const langNow = () => (typeof getLang === 'function' ? getLang() : 'ja');
   let synth = null;
   let Utterance = null;
   try {
@@ -45,7 +55,7 @@ export function createSpeaker(win, { onStatus } = {}) {
     if (!supported) return 'unsupported';
     const voices = listVoices(synth);
     if (voices.length === 0) return 'unknown';
-    return pickLocalJapaneseVoice(voices) ? 'ok' : 'none';
+    return pickLocalVoice(voices, langNow()) ? 'ok' : 'none';
   }
 
   if (supported && typeof onStatus === 'function') {
@@ -75,7 +85,7 @@ export function createSpeaker(win, { onStatus } = {}) {
 
   function speak(text) {
     if (!supported) return 'unsupported';
-    const voice = pickLocalJapaneseVoice(listVoices(synth));
+    const voice = pickLocalVoice(listVoices(synth), langNow());
     if (!voice) return 'novoice';
     try {
       synth.cancel();

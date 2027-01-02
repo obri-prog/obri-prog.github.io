@@ -15,17 +15,17 @@
 </head>
 <body>
   <header class="top">
-    <h1 class="title">とけいよみ</h1>
-    <nav class="tabs" role="tablist" aria-label="がめん">
-      <button type="button" class="tab" role="tab" id="tab-tokei" aria-controls="panel-tokei" aria-selected="true">とけい</button>
-      <button type="button" class="tab" role="tab" id="tab-yotei" aria-controls="panel-yotei" aria-selected="false" tabindex="-1">よてい</button>
-      <button type="button" class="tab" role="tab" id="tab-asobu" aria-controls="panel-asobu" aria-selected="false" tabindex="-1">あそぶ</button>
+    <h1 class="title" data-i18n="app.title">とけいよみ</h1>
+    <nav class="tabs" role="tablist" aria-label="がめん" data-i18n-aria="tabs.label">
+      <button type="button" class="tab" role="tab" id="tab-tokei" aria-controls="panel-tokei" aria-selected="true" data-i18n="tab.tokei">とけい</button>
+      <button type="button" class="tab" role="tab" id="tab-yotei" aria-controls="panel-yotei" aria-selected="false" tabindex="-1" data-i18n="tab.yotei">よてい</button>
+      <button type="button" class="tab" role="tab" id="tab-asobu" aria-controls="panel-asobu" aria-selected="false" tabindex="-1" data-i18n="tab.asobu">あそぶ</button>
     </nav>
   </header>
 
   <div class="update-bar" id="update-bar" role="status" hidden>
-    <span>あたらしい ばんが あります。</span>
-    <button type="button" class="btn btn-small" id="btn-update">いれかえる</button>
+    <span data-i18n="update.text">あたらしい ばんが あります。</span>
+    <button type="button" class="btn btn-small" id="btn-update" data-i18n="update.button">いれかえる</button>
   </div>
 
   <main id="main">
@@ -40,97 +40,102 @@
         <p class="hands-text" id="main-hands"></p>
         <p class="next" id="main-next" aria-live="polite"></p>
         <div class="row">
-          <button type="button" class="btn btn-primary" id="btn-now">いまの じこく</button>
+          <button type="button" class="btn btn-primary" id="btn-now" data-i18n="main.now">いまの じこく</button>
           <button type="button" class="btn btn-say" id="say-main" hidden></button>
         </div>
         <p class="say-msg" id="say-main-msg" role="status" aria-live="polite"></p>
-        <div class="row" role="group" aria-label="ながい はりの うごき">
-          <button type="button" class="btn btn-toggle" id="step-5" aria-pressed="true">5ふんずつ</button>
-          <button type="button" class="btn btn-toggle" id="step-1" aria-pressed="false">1ぷんずつ</button>
+        <div class="row" role="group" aria-label="ながい はりの うごき" data-i18n-aria="steps.label">
+          <button type="button" class="btn btn-toggle" id="step-5" aria-pressed="true" data-i18n="step.5">5ふんずつ</button>
+          <button type="button" class="btn btn-toggle" id="step-1" aria-pressed="false" data-i18n="step.1">1ぷんずつ</button>
         </div>
         <div class="timer-row" role="group" aria-labelledby="timer-title">
-          <span class="timer-title" id="timer-title">いろタイマー</span>
+          <span class="timer-title" id="timer-title" data-i18n="timer.title">いろタイマー</span>
           <button type="button" class="btn btn-small btn-timer" data-min="5">5ふん</button>
           <button type="button" class="btn btn-small btn-timer" data-min="10">10ぷん</button>
           <button type="button" class="btn btn-small btn-timer" data-min="15">15ふん</button>
           <button type="button" class="btn btn-small btn-timer" data-min="30">30ぷん</button>
-          <button type="button" class="btn btn-small" id="btn-timer-stop" hidden>やめる</button>
+          <button type="button" class="btn btn-small" id="btn-timer-stop" hidden data-i18n="timer.stop">やめる</button>
         </div>
         <section class="day" id="day" aria-labelledby="day-title" hidden>
-          <h2 class="h4" id="day-title">きょうの よてい</h2>
+          <h2 class="h4" id="day-title" data-i18n="day.title">きょうの よてい</h2>
           <ol class="day-list" id="day-list"></ol>
         </section>
-        <p class="help">ながい はりを ゆびで まわしてみよう。みじかい はりも いっしょに うごくよ。12を こえると ごぜんと ごごが かわるよ。<br>キーボード: ← → で 1ぷん、↑ ↓ で 5ふん。</p>
+        <p class="help" data-i18n="help.clock">ながい はりを ゆびで まわしてみよう。みじかい はりも いっしょに うごくよ。12を こえると ごぜんと ごごが かわるよ。</p>
+        <p class="help" data-i18n="help.keys">キーボード: ← → で 1ぷん、↑ ↓ で 5ふん。</p>
       </div>
     </section>
 
     <!-- よてい -->
     <section class="panel" id="panel-yotei" role="tabpanel" aria-labelledby="tab-yotei" hidden>
-      <h2 class="h2">おうちの よてい</h2>
-      <p class="help">おうちの ひとと いっしょに いれてね（6こ まで）。いれた よていは この きかいの なかだけに のこります。</p>
+      <h2 class="h2" data-i18n="yotei.title">おうちの よてい</h2>
+      <p class="help" data-i18n="yotei.help">おうちの ひとと いっしょに いれてね（6こ まで）。いれた よていは この きかいの なかだけに のこります。</p>
       <ol class="event-list" id="event-list"></ol>
       <div class="empty" id="event-empty">
-        <p>まだ よていが ありません。</p>
-        <button type="button" class="btn" id="btn-starter">よくある よていを いれてみる</button>
-        <p class="help">おきる 7:00・ごはん 18:30・おふろ 19:30・ねる 20:30 が はいります。あとで なおせます。</p>
+        <p data-i18n="yotei.empty">まだ よていが ありません。</p>
+        <button type="button" class="btn" id="btn-starter" data-i18n="yotei.starter">よくある よていを いれてみる</button>
+        <p class="help" data-i18n="yotei.starter.help">おきる 7:00・ごはん 18:30・おふろ 19:30・ねる 20:30 が はいります。あとで なおせます。</p>
       </div>
       <p class="form-msg" id="list-msg" role="status" aria-live="polite"></p>
 
       <form class="event-form" id="event-form" novalidate>
         <h3 class="h3" id="form-title">よていを いれる</h3>
         <fieldset class="icon-pick">
-          <legend>え</legend>
+          <legend data-i18n="form.icon">え</legend>
           <div class="icon-grid" id="icon-grid"></div>
         </fieldset>
         <div class="field">
-          <label for="ev-name">なまえ</label>
-          <input id="ev-name" name="name" type="text" maxlength="10" autocomplete="off" placeholder="えの なまえを つかうよ">
+          <label for="ev-name" data-i18n="form.name">なまえ</label>
+          <input id="ev-name" name="name" type="text" maxlength="10" autocomplete="off" placeholder="えの なまえを つかうよ" data-i18n-ph="form.name.placeholder">
         </div>
         <div class="field">
-          <label for="ev-time">じかん</label>
+          <label for="ev-time" data-i18n="form.time">じかん</label>
           <input id="ev-time" name="time" type="time" step="60" required value="18:30">
         </div>
         <p class="form-msg" id="form-msg" role="status" aria-live="polite"></p>
         <div class="row">
           <button type="submit" class="btn btn-primary" id="btn-save">いれる</button>
-          <button type="button" class="btn" id="btn-cancel" hidden>やめる</button>
+          <button type="button" class="btn" id="btn-cancel" hidden data-i18n="form.cancel">やめる</button>
         </div>
       </form>
 
       <details class="parents" id="parents">
-        <summary>おうちの かたへ</summary>
-        <p>よていと シールと 設定は この端末の ブラウザ（localStorage）にだけ 保存します。外部への送信・登録・広告は ありません。</p>
+        <summary data-i18n="parents.title">おうちの かたへ</summary>
+        <p data-i18n="parents.privacy">よていと シールと 設定は この端末の ブラウザ（localStorage）にだけ 保存します。外部への送信・登録・広告は ありません。</p>
 
         <fieldset class="settings">
-          <legend>設定</legend>
-          <label class="check"><input type="checkbox" id="set-speech"><span>「よんで」ボタン（時刻と問題を この端末の 声で 読み上げます）</span></label>
+          <legend data-i18n="settings.title">設定</legend>
+          <div class="field lang-field">
+            <label for="set-lang" data-i18n="settings.lang">ことば（Language）</label>
+            <select id="set-lang"></select>
+          </div>
+          <label class="check"><input type="checkbox" id="set-speech"><span data-i18n="settings.speech">「よんで」ボタン（時刻と問題を この端末の 声で 読み上げます）</span></label>
           <p class="settings-note" id="set-speech-note"></p>
-          <label class="check"><input type="checkbox" id="set-sound"><span>正解の 音（あそぶ で 正解したとき）</span></label>
-          <label class="check"><input type="checkbox" id="set-big"><span>もじを おおきく</span></label>
+          <label class="check"><input type="checkbox" id="set-sound"><span data-i18n="settings.sound">正解の 音（あそぶ で 正解したとき）</span></label>
+          <label class="check"><input type="checkbox" id="set-big"><span data-i18n="settings.big">もじを おおきく</span></label>
           <div class="digital-set" role="radiogroup" aria-labelledby="digital-legend">
-            <p class="digital-legend" id="digital-legend">デジタルの とけい（アナログと 見くらべる）</p>
-            <label class="pill"><input type="radio" name="digital" value="off"><span>なし</span></label>
+            <p class="digital-legend" id="digital-legend" data-i18n="settings.digital">デジタルの とけい（アナログと 見くらべる）</p>
+            <label class="pill"><input type="radio" name="digital" value="off"><span data-i18n="settings.digital.off">なし</span></label>
             <label class="pill"><input type="radio" name="digital" value="12"><span>6:30</span></label>
             <label class="pill"><input type="radio" name="digital" value="24"><span>18:30</span></label>
           </div>
         </fieldset>
 
         <section class="progress" aria-labelledby="progress-title">
-          <h3 class="h4" id="progress-title">きろく（この端末の中だけ）</h3>
-          <p id="progress-empty">まだ きろくは ありません。あそぶ で こたえると ふえます。</p>
+          <h3 class="h4" id="progress-title" data-i18n="progress.title">きろく（この端末の中だけ）</h3>
+          <p id="progress-empty" data-i18n="progress.empty">まだ きろくは ありません。あそぶ で こたえると ふえます。</p>
           <table class="progress-table" id="progress-table" hidden>
-            <thead><tr><th scope="col">もんだい</th><th scope="col">せいかい</th><th scope="col">1かいで せいかい</th></tr></thead>
+            <thead><tr><th scope="col" data-i18n="progress.col.kind">もんだい</th><th scope="col" data-i18n="progress.col.correct">せいかい</th><th scope="col" data-i18n="progress.col.first">1かいで せいかい</th></tr></thead>
             <tbody id="progress-body"></tbody>
           </table>
         </section>
 
         <div class="danger-zone">
-          <button type="button" class="btn btn-danger" id="btn-clear-stickers">シールと きろくを ぜんぶ けす</button>
+          <button type="button" class="btn btn-danger" id="btn-clear-stickers" data-i18n="clear.button">シールと きろくを ぜんぶ けす</button>
           <div class="confirm" id="clear-confirm" role="group" aria-labelledby="clear-q" hidden>
             <p class="confirm-q" id="clear-q">シールと きろくを ぜんぶ けします。もとに もどせません。けしますか？</p>
             <div class="row">
-              <button type="button" class="btn btn-danger" id="clear-yes">はい、けす</button>
-              <button type="button" class="btn" id="clear-no">いいえ</button>
+              <button type="button" class="btn btn-danger" id="clear-yes" data-i18n="clear.yes">はい、けす</button>
+              <button type="button" class="btn" id="clear-no" data-i18n="clear.no">いいえ</button>
             </div>
           </div>
           <p class="form-msg" id="clear-msg" role="status" aria-live="polite"></p>
@@ -150,14 +155,14 @@
         <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
         <div class="level-up" id="level-up" hidden>
           <p id="level-up-text" role="status"></p>
-          <button type="button" class="btn btn-primary" id="btn-level-up">やってみる</button>
+          <button type="button" class="btn btn-primary" id="btn-level-up" data-i18n="play.levelup.try">やってみる</button>
         </div>
       </div>
       <div class="clock-area" id="clock-play"></div>
       <div class="play-actions">
-        <div class="row until-choices" id="until-choices" role="group" aria-label="こたえを えらぶ" hidden></div>
+        <div class="row until-choices" id="until-choices" role="group" aria-label="こたえを えらぶ" data-i18n-aria="play.choices" hidden></div>
         <div class="row">
-          <button type="button" class="btn btn-primary btn-big" id="btn-check">できた</button>
+          <button type="button" class="btn btn-primary btn-big" id="btn-check" data-i18n="play.check">できた</button>
           <button type="button" class="btn" id="btn-next">べつの もんだい</button>
           <button type="button" class="btn btn-say" id="say-play" hidden></button>
         </div>
@@ -165,40 +170,41 @@
       </div>
       <div class="play-settings">
         <fieldset class="choice">
-          <legend>もんだい</legend>
+          <legend data-i18n="play.source">もんだい</legend>
           <div class="choice-row">
-            <label class="pill"><input type="radio" name="source" value="random"><span>いろいろ</span></label>
-            <label class="pill"><input type="radio" name="source" value="events"><span>よていで</span></label>
-            <label class="pill"><input type="radio" name="source" value="read"><span>なんじ？</span></label>
-            <label class="pill"><input type="radio" name="source" value="until"><span>あと なんぷん</span></label>
+            <label class="pill"><input type="radio" name="source" value="random"><span data-i18n="source.random">いろいろ</span></label>
+            <label class="pill"><input type="radio" name="source" value="events"><span data-i18n="source.events">よていで</span></label>
+            <label class="pill"><input type="radio" name="source" value="read"><span data-i18n="source.read">なんじ？</span></label>
+            <label class="pill"><input type="radio" name="source" value="until"><span data-i18n="source.until">あと なんぷん</span></label>
+            <label class="pill"><input type="radio" name="source" value="digital"><span data-i18n="source.digital">デジタルで なんじ？</span></label>
           </div>
         </fieldset>
         <fieldset class="choice" id="until-level-set" hidden>
-          <legend>むずかしさ</legend>
+          <legend data-i18n="play.level">むずかしさ</legend>
           <div class="choice-row">
-            <label class="pill"><input type="radio" name="untilHard" value="0"><span>やさしい（55ふん まで）</span></label>
-            <label class="pill"><input type="radio" name="untilHard" value="1"><span>むずかしい（2じかん まで）</span></label>
+            <label class="pill"><input type="radio" name="untilHard" value="0"><span data-i18n="until.easy">やさしい（55ふん まで）</span></label>
+            <label class="pill"><input type="radio" name="untilHard" value="1"><span data-i18n="until.hard">むずかしい（2じかん まで）</span></label>
           </div>
         </fieldset>
         <fieldset class="choice" id="level-set">
-          <legend>むずかしさ</legend>
+          <legend data-i18n="play.level">むずかしさ</legend>
           <div class="choice-row" id="level-row"></div>
         </fieldset>
       </div>
       <section class="stickers" aria-labelledby="sticker-title">
-        <h2 class="h3" id="sticker-title">シールちょう</h2>
+        <h2 class="h3" id="sticker-title" data-i18n="stickers.title">シールちょう</h2>
         <div class="sticker-summary" id="sticker-summary"></div>
         <div class="medal-row" id="medal-row"></div>
         <h3 class="h4" id="zukan-title">ずかん</h3>
         <div class="zukan-grid" id="zukan-grid" role="img" aria-labelledby="zukan-title"></div>
-        <h3 class="h4">あたらしい シール</h3>
+        <h3 class="h4" data-i18n="stickers.recent.title">あたらしい シール</h3>
         <p class="sticker-count" id="sticker-count"></p>
         <div class="sticker-grid" id="sticker-grid"></div>
       </section>
     </section>
   </main>
 
-  <p class="save-warn" id="save-warn" role="alert" hidden>この きかいでは ほぞん できないみたい。とじると きえます。</p>
+  <p class="save-warn" id="save-warn" role="alert" hidden data-i18n="save.warn">この きかいでは ほぞん できないみたい。とじると きえます。</p>
   <noscript><p class="save-warn">JavaScript を オンに してください。</p></noscript>
 </body>
 </html>

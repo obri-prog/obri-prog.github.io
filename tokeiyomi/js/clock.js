@@ -8,10 +8,9 @@ import {
   snapTotal,
   moveBy,
   mod,
-  formatTime,
-  describeHands,
   sectorPath,
 } from './calc.js';
+import { t, fmt, joinSentences } from './i18n.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const R = 100; // 文字盤の半径（viewBox の単位）
@@ -43,7 +42,7 @@ export function createClock(host, options = {}) {
   wrap.className = 'clock';
   wrap.setAttribute('role', 'slider');
   wrap.setAttribute('tabindex', '0');
-  wrap.setAttribute('aria-label', options.label || 'とけい');
+  wrap.setAttribute('aria-label', options.label || t('clock.fallback.label'));
   wrap.setAttribute('aria-valuemin', '0');
   wrap.setAttribute('aria-valuemax', '1439');
 
@@ -115,7 +114,7 @@ export function createClock(host, options = {}) {
     wrap.setAttribute('aria-valuenow', String(total));
     wrap.setAttribute(
       'aria-valuetext',
-      `${formatTime(total, { ampm: showAmPm })}。${describeHands(total)}`
+      joinSentences(fmt().clock(total, { ampm: showAmPm }), fmt().hands(total))
     );
     wrap.classList.toggle('is-locked', !interactive);
     wrap.setAttribute('aria-disabled', interactive ? 'false' : 'true');
@@ -211,6 +210,11 @@ export function createClock(host, options = {}) {
       step = s === 1 ? 1 : 5;
     },
     getStep: () => step,
+    /** 言語を変えたとき: 名前（aria-label）を入れかえ、読み上げ用の説明も作りなおす */
+    setLabel: (label) => {
+      wrap.setAttribute('aria-label', label);
+      render();
+    },
     setInteractive: (v) => {
       interactive = !!v;
       render();

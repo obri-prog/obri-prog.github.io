@@ -1,10 +1,10 @@
 // もんだいの種類ごとの きろく（端末の中だけ）と、つぎの むずかしさの すすめ（DOM なし）。
 
 import { LEVELS } from './calc.js';
+import { t } from './i18n.js';
 
-export const PROGRESS_KEYS = [...LEVELS.map((l) => l.id), 'events', 'until', 'read'];
+export const PROGRESS_KEYS = [...LEVELS.map((l) => l.id), 'events', 'until', 'read', 'digital'];
 export const LEVEL_UP_STREAK = 5;
-const LABELS = { events: 'よていで', until: 'あと なんぷん', read: 'なんじ？' };
 const MAX_COUNT = 1000000;
 
 function emptyEntry() {
@@ -36,6 +36,7 @@ export function sanitizeProgress(raw) {
 export function roundKey(round, settings) {
   if (round && round.kind === 'until') return 'until';
   if (round && round.kind === 'read') return 'read';
+  if (round && round.kind === 'digital') return 'digital';
   if (round && round.event) return 'events';
   return LEVELS.some((l) => l.id === settings.level) ? settings.level : LEVELS[0].id;
 }
@@ -70,7 +71,7 @@ export function suggestNextLevel(progress, key) {
 export function progressRows(progress) {
   return PROGRESS_KEYS.map((k) => {
     const e = progress[k] || emptyEntry();
-    const label = LABELS[k] || LEVELS.find((l) => l.id === k).label;
+    const label = LEVELS.some((l) => l.id === k) ? t(`level.${k}`) : t(`source.${k}`);
     return { key: k, label, correct: e.correct, first: e.first };
   }).filter((r) => r.correct > 0);
 }

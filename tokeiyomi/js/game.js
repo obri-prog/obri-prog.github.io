@@ -11,6 +11,7 @@ import {
 import { addSticker } from './store.js';
 import { makeUntilRound } from './until.js';
 import { makeReadRound } from './readquiz.js';
+import { makeDigitalRound } from './digitalquiz.js';
 
 /**
  * 新しい問題。settings.source が 'events' で予定があれば予定から、無ければレベルに合わせて出す。
@@ -20,6 +21,7 @@ export function newRound(state, rng = Math.random, prevRound = null) {
   const { source, level } = state.settings;
   if (source === 'until') return makeUntilRound(state, rng, prevRound);
   if (source === 'read') return makeReadRound(state, rng, prevRound);
+  if (source === 'digital') return makeDigitalRound(state, rng, prevRound);
   const prevQ = prevRound ? prevRound.q : null;
   if (source === 'events' && state.events.length > 0) {
     let candidates = state.events;
