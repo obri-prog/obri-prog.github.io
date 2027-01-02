@@ -319,6 +319,7 @@
   .more-apps .cat:first-of-type{margin-top:14px}
   .more-apps li a{margin-left:auto; font-size:13px; font-weight:900; color:var(--teal); text-decoration:none; white-space:nowrap}
   .more-apps li a:hover{text-decoration:underline}
+  .more-apps li a.intro + a{margin-left:0}
   .more-apps .where{margin-left:0}
 
   /* services */
@@ -755,12 +756,12 @@
           <ul>
             <li><b>フローティングカウンター</b><span>他のアプリの上で数える小役カウンター＆設定判別</span><span class="where">ANDROID</span><a href="https://play.google.com/store/apps/details?id=com.slotnya777.nagaracounter" target="_blank" rel="noopener">開く →</a></li>
             <li><b>G-Log</b><span>パチンコ・スロット等の収支をオフラインで記録</span><span class="where">ANDROID</span><a href="https://play.google.com/store/apps/details?id=com.gambling.tracker" target="_blank" rel="noopener">開く →</a></li>
-            <li><b>なみのり手帳</b><span>パチンコ・スロットをやめたい・減らしたい人の記録手帳</span><span class="where">ANDROID</span><a href="https://play.google.com/store/apps/details?id=com.aegisstudio.naminori" target="_blank" rel="noopener">開く →</a></li>
+            <li><b>なみのり手帳</b><span>パチンコ・スロットをやめたい・減らしたい人の記録手帳</span><span class="where">ANDROID</span><a class="intro" href="/naminori/">紹介 →</a><a href="https://play.google.com/store/apps/details?id=com.aegisstudio.naminori" target="_blank" rel="noopener">開く →</a></li>
             <li><b>雀パシャ</b><span>カメラと声でかんたん麻雀点数計算・精算</span><span class="where">ANDROID</span><a href="https://play.google.com/store/apps/details?id=jp.aegis.janpasha" target="_blank" rel="noopener">開く →</a></li>
           </ul>
           <p class="cat">子ども・家族</p>
           <ul>
-            <li><b>さくひんばこ</b><span>子どもの絵・工作を小さな美術館に</span><span class="where">ANDROID</span><a href="https://play.google.com/store/apps/details?id=com.sakuhinbako.app" target="_blank" rel="noopener">開く →</a></li>
+            <li><b>さくひんばこ</b><span>子どもの絵・工作を小さな美術館に</span><span class="where">ANDROID</span><a class="intro" href="/sakuhinbako/">紹介 →</a><a href="https://play.google.com/store/apps/details?id=com.sakuhinbako.app" target="_blank" rel="noopener">開く →</a></li>
             <li><b>れーるもじ（RailMoji）</b><span>電車が線路を敷く、文字なぞり練習</span><span class="where">ANDROID</span><a href="https://play.google.com/store/apps/details?id=com.railmoji.app" target="_blank" rel="noopener">開く →</a></li>
             <li><b>うちの子天気</b><span>ペットの写真と今日の天気のウィジェット</span><span class="where">ANDROID</span><a href="https://play.google.com/store/apps/details?id=com.uchinoko.tenki" target="_blank" rel="noopener">開く →</a></li>
             <li><b>備蓄ノート</b><span>防災備蓄と家族の避難計画</span><span class="where">ANDROID</span><a href="https://play.google.com/store/apps/details?id=com.aegisstudio.bichikunote" target="_blank" rel="noopener">開く →</a></li>
@@ -1188,8 +1189,13 @@
 <script>
   // 全作品一覧の「開く →」リンクに、読み上げ用の名前（例:「スロメーターを開く」）を付ける
   document.querySelectorAll('.more-apps li').forEach(function(li){
-    var name=li.querySelector('b'), a=li.querySelector('a');
-    if(name&&a&&!a.hasAttribute('aria-label')) a.setAttribute('aria-label', name.textContent.trim()+'を開く（新しいタブ）');
+    var name=li.querySelector('b'); if(!name) return;
+    var n=name.textContent.trim();
+    li.querySelectorAll('a').forEach(function(a){
+      if(a.hasAttribute('aria-label')) return;
+      if(a.classList.contains('intro')) a.setAttribute('aria-label', n+'の紹介ページ');
+      else a.setAttribute('aria-label', n+'を開く'+(a.target==='_blank'?'（新しいタブ）':''));
+    });
   });
 </script>
 </body>
