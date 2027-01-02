@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://obri-prog.github.io/sitemap.xml
