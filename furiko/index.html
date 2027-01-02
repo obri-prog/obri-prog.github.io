@@ -17,24 +17,28 @@
 :root{color-scheme:dark;--bg:#15110d;--ink:#f0e8d7;--mute:#a99f8d;--gold:#ffb400;--panel:#221b14}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
-body{display:flex;flex-direction:column;align-items:center;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom)}
-#stage{position:relative;width:min(100%,calc((100dvh - 150px) * 9 / 16));aspect-ratio:9/16;margin-top:8px;touch-action:none;border-radius:18px;overflow:hidden;background:var(--bg)}
+body{overflow:hidden}
+#stage{position:fixed;inset:0;width:100%;height:100dvh;touch-action:none;overflow:hidden;background:var(--bg)}
+#ui{position:fixed;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;padding:24px 12px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(rgba(21,17,13,0),rgba(21,17,13,.92) 28%);pointer-events:none}
+#ui>*{pointer-events:auto}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-#hint{position:absolute;left:0;right:0;bottom:7%;text-align:center;color:var(--ink);opacity:.8;font-size:14px;pointer-events:none;padding:0 12px}
-.bar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0 4px;width:min(100%,560px)}
+#hint{text-align:center;color:var(--ink);opacity:.85;font-size:14px;pointer-events:none;padding:0 12px;min-height:21px}
+.bar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0 0;width:min(100%,560px)}
 button{font:inherit;font-size:14px;font-weight:700;min-height:44px;padding:0 14px;border-radius:22px;border:0;background:var(--panel);color:var(--ink);cursor:pointer}
 button[aria-pressed=true]{background:var(--gold);color:#1a1200}
 button.main{background:var(--gold);color:#1a1200}
 button:disabled{opacity:.4;cursor:default}
 button:focus-visible{outline:3px solid #7fd4ff;outline-offset:2px}
 #code{font-size:13px;color:var(--mute);text-align:center;margin:4px 0;overflow-wrap:anywhere}
-#out{display:none;width:min(100%,560px);margin:10px 0;text-align:center}
-#out video{width:min(60%,260px);border-radius:12px}
+#out{display:none;position:fixed;inset:0;z-index:5;background:rgba(10,8,6,.94);flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px;text-align:center}
+#out video{height:min(70dvh,560px);max-width:100%;border-radius:12px}
 #out p{font-size:13px;color:var(--mute);margin:6px 0}
-small{display:block;color:var(--mute);font-size:13px;text-align:center;margin:6px 0 14px;max-width:560px}
+small{display:block;color:var(--mute);font-size:12px;text-align:center;margin:2px 0 0;max-width:560px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<div id="stage" aria-label="ふりこの画面。玉をつまんで引っぱり、放すと描きます"><canvas id="c"></canvas><div id="hint">玉をつまんで引っぱり、放してください</div></div>
+<div id="stage" aria-label="ふりこの画面。玉をつまんで引っぱり、放すと描きます"><canvas id="c"></canvas></div>
+<div id="ui">
+<div id="hint">玉をつまんで引っぱり、放してください</div>
 <div class="bar" role="group" aria-label="糸のつり方">
 <button data-hang="0">1本の糸</button><button data-hang="1">Y字（短め）</button><button data-hang="2">Y字（長め）</button>
 <button id="sound" aria-pressed="true">音あり</button>
@@ -43,8 +47,10 @@ small{display:block;color:var(--mute);font-size:13px;text-align:center;margin:6p
 <button class="main" id="rand">おまかせ</button><button id="again">もう一度</button><button id="rec" disabled>動画にする</button><button id="copy">リンクをコピー</button>
 </div>
 <div id="code"></div>
-<div id="out"><video id="vid" controls playsinline loop></video><p id="outp"></p><button id="dl">動画を保存</button></div>
 <small>リンクをコピーして送ると、開いた人は同じ模様から始まります。<br><a href="https://obri-prog.github.io/" style="color:inherit">Aegis Studio の作品一覧</a></small>
+</div>
+<div id="out"><video id="vid" controls playsinline loop></video><p id="outp"></p><div class="bar"><button class="main" id="dl">動画を保存</button><button id="close">閉じる</button></div></div>
+
 <script>
 {
 // ===== 計算（アプリの SwingSim.kt と同じ式・同じ定数） =====
@@ -69,18 +75,18 @@ function fromCode(t){const m=/SW-(\d)-(\d{1,4})-(\d{1,4})-(\d{1,4})-(\d{1,4})((?
 
 // ===== 絵（砂粒を積もらせる。種を固定して、録画でも同じ粒になる） =====
 const BG='#15110d',GR=['rgba(230,203,160,.33)','rgba(240,216,176,.33)','rgba(217,188,142,.33)','rgba(255,240,208,.27)'];
-function Painter(cv){const W=cv.width,H=cv.height,g=cv.getContext('2d'),u=W/400,R=Math.min(W,H*.62)*.44,cx=W/2,cy=H*.5;let seed=12345;
+function Painter(cv,L){const W=cv.width,H=cv.height,g=cv.getContext('2d');L=L||{};const u=L.u||W/400,R=L.R||W*.47,cx=W/2,cy=L.cy||H*.5;let seed=12345;
  const rnd=()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296,sz=Math.max(1,1.4*u);
- return{W,H,g,u,R,cx,cy,px:x=>cx+x*R,py:y=>cy+y*R,
+ return{W,H,g,u,R,cx,cy,titleY:L.titleY||H*.11,doneY:L.doneY||H*.2,footY:L.footY||H*.95,px:x=>cx+x*R,py:y=>cy+y*R,
   clear(){seed=12345;g.fillStyle=BG;g.fillRect(0,0,W,H)},
   clearTo(f){g.fillStyle=BG;g.fillRect(0,0,W,H*Math.min(1,f))},
   dep(x,y){const ax=cx+x*R,ay=cy+y*R;for(let i=0;i<3;i++){g.fillStyle=GR[(rnd()*4)|0];const a=rnd()*6.2832,r=rnd()*1.7*u;g.fillRect(ax+Math.cos(a)*r,ay+Math.sin(a)*r,sz,sz)}}}}
 function compose(o,p,bob,done,foot){o.drawImage(p.g.canvas,0,0);const u=p.u,W=p.W,H=p.H;o.textAlign='center';
- o.fillStyle='rgba(240,232,215,.9)';o.font=`700 ${22*u}px system-ui,"Hiragino Sans",sans-serif`;o.fillText('ふりこを1回はじいただけ',W/2,H*.11);
+ o.fillStyle='rgba(240,232,215,.9)';o.font=`700 ${22*u}px system-ui,"Hiragino Sans",sans-serif`;o.fillText('ふりこを1回はじいただけ',W/2,p.titleY);
  if(bob){const bx=p.px(bob[0]),by=p.py(bob[1]);o.strokeStyle='rgba(255,255,255,.35)';o.lineWidth=1.5*u;o.beginPath();o.moveTo(p.cx,p.cy);o.lineTo(bx,by);o.stroke();
-  o.fillStyle='rgba(0,0,0,.35)';o.beginPath();o.arc(bx+4*u,by+6*u,9*u,0,7);o.fill();o.fillStyle='#ffb400';o.beginPath();o.arc(bx,by,9*u,0,7);o.fill()}
- if(done){o.fillStyle='#ffb400';o.font=`700 ${20*u}px system-ui,"Hiragino Sans",sans-serif`;o.fillText(done,W/2,H*.2)}
- if(foot){o.fillStyle='rgba(240,232,215,.45)';o.font=`700 ${14*u}px system-ui,sans-serif`;o.fillText('ふりこアート',W/2,H*.95)}}
+  o.fillStyle='rgba(0,0,0,.35)';o.beginPath();o.arc(bx+5*u,by+7*u,12*u,0,7);o.fill();o.fillStyle='#ffb400';o.beginPath();o.arc(bx,by,12*u,0,7);o.fill()}
+ if(done){o.fillStyle='#ffb400';o.font=`700 ${20*u}px system-ui,"Hiragino Sans",sans-serif`;o.fillText(done,W/2,p.doneY)}
+ if(foot){o.fillStyle='rgba(240,232,215,.45)';o.font=`700 ${14*u}px system-ui,sans-serif`;o.fillText('ふりこアート',W/2,p.footY)}}
 
 // ===== 砂の音（Web Audio。アプリと同じく雑音を帯域で削って、速さで音量を変える） =====
 let ac=null,gainNode=null,recDest=null,soundOn=true;
@@ -97,7 +103,11 @@ const $=i=>document.getElementById(i),stage=$('stage'),cv=$('c'),ctx=cv.getConte
 const store={get(k,d){try{const v=localStorage.getItem('furiko.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('furiko.'+k,JSON.stringify(v))}catch(e){}}};
 let hang=store.get('hang',1),P=null,sim=null,start=null,phase='idle',bob=null,sweep=null,doneText=null,acc=0,last=0,recording=false,flicked=store.get('flicked',false);
 soundOn=store.get('sound',true);
-function fit(){const r=stage.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);const off=document.createElement('canvas');off.width=Math.round(r.width*d);off.height=Math.round(r.height*d);cv.width=off.width;cv.height=off.height;P=Painter(off);P.clear();if(start)begin(start,true)}
+function fit(){const r=stage.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);const off=document.createElement('canvas');off.width=Math.round(r.width*d);off.height=Math.round(r.height*d);cv.width=off.width;cv.height=off.height;
+ // 画面いっぱいに大きく描く: 上は題名と完成の文字、下はボタンの分だけ空けて、残りに収まる最大の大きさ
+ const W=off.width,H=off.height,u=Math.min(W,440*d)/400,uiH=$('ui').getBoundingClientRect().height*d,titleY=Math.max(40*d,H*.06)+22*u,doneY=titleY+30*u;
+ const top=doneY+14*d,bottom=H-uiH+14*d,R=Math.max(60*d,Math.min(W*.47,(bottom-top)/2));
+ P=Painter(off,{u,R,cy:(top+bottom)/2,titleY,doneY});P.clear();if(start)begin(start,true)}
 function ui(){document.querySelectorAll('[data-hang]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.hang===hang));$('sound').setAttribute('aria-pressed',soundOn);$('sound').textContent=soundOn?'音あり':'音なし';
  $('rec').disabled=!(phase==='done'&&!recording)||!window.MediaRecorder;$('code').textContent=start?'はじき方のコード：'+toCode(Object.assign({},start,{n:sim?sim.nudges():start.n})):'';
  $('hint').textContent=recording?'動画にしています…':(!flicked||phase==='pull')?'玉をつまんで引っぱり、放してください':(phase==='run'&&sim&&!sim.nudges().length)?'描いている途中でつつくと、模様が変わります':''}
@@ -134,11 +144,11 @@ $('rec').onclick=()=>{if(!start||recording)return;audio();
  const types=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'],type=types.find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
  const vc=document.createElement('canvas');vc.width=720;vc.height=1280;const vo=vc.getContext('2d'),pc=document.createElement('canvas');pc.width=720;pc.height=1280;const vp=Painter(pc);vp.clear();
  const stream=vc.captureStream(30);if(recDest&&soundOn)recDest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
- let mr;try{mr=new MediaRecorder(stream,type?{mimeType:type,videoBitsPerSecond:5e6}:undefined)}catch(e){$('outp').textContent='このブラウザでは録画できませんでした';$('out').style.display='block';return}
+ let mr;try{mr=new MediaRecorder(stream,type?{mimeType:type,videoBitsPerSecond:5e6}:undefined)}catch(e){$('outp').textContent='このブラウザでは録画できませんでした';$('out').style.display='flex';return}
  const chunks=[];mr.ondataavailable=e=>e.data.size&&chunks.push(e.data);
  recording=true;ui();const vs=new Sim(start),s0=vs.s,secs=()=>`完成　${(vs.step/SPS).toFixed(1)}秒`;let t0=null,fr=0,vacc=0,phaseV='intro',hold=0,sw=0,vlast=0;
  mr.onstop=()=>{recording=false;stream.getTracks().forEach(t=>t.kind==='video'&&t.stop());const blob=new Blob(chunks,{type:mr.mimeType||type||'video/webm'});const url=URL.createObjectURL(blob);
-  $('vid').src=url;$('out').style.display='block';const ext=(blob.type.includes('mp4')?'mp4':'webm');$('outp').textContent=`縦長 720×1280・${ext.toUpperCase()}・${(blob.size/1048576).toFixed(1)}MB`+(ext==='webm'?'（この形式は投稿先によっては使えません）':'');
+  $('vid').src=url;$('out').style.display='flex';const ext=(blob.type.includes('mp4')?'mp4':'webm');$('outp').textContent=`縦長 720×1280・${ext.toUpperCase()}・${(blob.size/1048576).toFixed(1)}MB`+(ext==='webm'?'（この形式は投稿先によっては使えません）':'');
   $('dl').onclick=()=>{const a=document.createElement('a');a.href=url;a.download='furiko-art.'+ext;document.body.appendChild(a);a.click();a.remove()};ui();setGain(0)};
  mr.start(250);
  function vstep(now){if(t0==null){t0=now;vlast=now}const dt=Math.min(.1,(now-vlast)/1000);vlast=now;const el=(now-t0)/1000;let b=null,dn=null,gv=0;
@@ -149,6 +159,7 @@ $('rec').onclick=()=>{if(!start||recording)return;audio();
   setGain(gv);compose(vo,vp,b,dn,true);requestAnimationFrame(vstep)}
  requestAnimationFrame(vstep)};
 
+$('close').onclick=()=>{$('out').style.display='none';$('vid').pause()};
 addEventListener('resize',()=>{clearTimeout(fit.t);fit.t=setTimeout(fit,150)});
 fit();const fromHash=fromCode(decodeURIComponent(location.hash.slice(1)));if(fromHash){hang=fromHash.hang;begin(fromHash,true)}else begin(randStart(),true);
 ui();requestAnimationFrame(frame);
