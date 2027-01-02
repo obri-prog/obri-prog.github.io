@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>とけいよみ</title>
+  <meta name="claude:search" content="子ども向けのアナログ時計の読み方練習アプリ。大きな時計の長い針を指で回すと短い針もいっしょに動き、時刻がひらがなで出る。家の予定を入れると、きょうの予定の列と次の予定までの扇形が出て、予定の時刻に針を合わせる問題や「あと なんぷん？」の問題で遊んでシールやメダルを集められる。落ち着いた青みどりの画面。">
+  <meta name="description" content="おうちの よていで とけいを よむ れんしゅう。とうろく なし・こうこく なし・オフラインで うごきます。">
+  <meta name="theme-color" content="#2f6468">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <h1 class="title">とけいよみ</h1>
+    <nav class="tabs" role="tablist" aria-label="がめん">
+      <button type="button" class="tab" role="tab" id="tab-tokei" aria-controls="panel-tokei" aria-selected="true">とけい</button>
+      <button type="button" class="tab" role="tab" id="tab-yotei" aria-controls="panel-yotei" aria-selected="false" tabindex="-1">よてい</button>
+      <button type="button" class="tab" role="tab" id="tab-asobu" aria-controls="panel-asobu" aria-selected="false" tabindex="-1">あそぶ</button>
+    </nav>
+  </header>
+
+  <div class="update-bar" id="update-bar" role="status" hidden>
+    <span>あたらしい ばんが あります。</span>
+    <button type="button" class="btn btn-small" id="btn-update">いれかえる</button>
+  </div>
+
+  <main id="main">
+    <!-- とけい -->
+    <section class="panel panel-clock" id="panel-tokei" role="tabpanel" aria-labelledby="tab-tokei">
+      <div class="clock-area" id="clock-main"></div>
+      <div class="side">
+        <p class="mode-note" id="main-mode">いまの じこく</p>
+        <p class="ampm" id="main-ampm"><span class="ampm-icon" id="main-ampm-icon"></span><span class="ampm-text" id="main-ampm-text"></span></p>
+        <p class="time-big" id="main-time" aria-live="off">--</p>
+        <p class="digital" id="main-digital" hidden></p>
+        <p class="hands-text" id="main-hands"></p>
+        <p class="next" id="main-next" aria-live="polite"></p>
+        <div class="row">
+          <button type="button" class="btn btn-primary" id="btn-now">いまの じこく</button>
+          <button type="button" class="btn btn-say" id="say-main" hidden></button>
+        </div>
+        <p class="say-msg" id="say-main-msg" role="status" aria-live="polite"></p>
+        <div class="row" role="group" aria-label="ながい はりの うごき">
+          <button type="button" class="btn btn-toggle" id="step-5" aria-pressed="true">5ふんずつ</button>
+          <button type="button" class="btn btn-toggle" id="step-1" aria-pressed="false">1ぷんずつ</button>
+        </div>
+        <div class="timer-row" role="group" aria-labelledby="timer-title">
+          <span class="timer-title" id="timer-title">いろタイマー</span>
+          <button type="button" class="btn btn-small btn-timer" data-min="5">5ふん</button>
+          <button type="button" class="btn btn-small btn-timer" data-min="10">10ぷん</button>
+          <button type="button" class="btn btn-small btn-timer" data-min="15">15ふん</button>
+          <button type="button" class="btn btn-small btn-timer" data-min="30">30ぷん</button>
+          <button type="button" class="btn btn-small" id="btn-timer-stop" hidden>やめる</button>
+        </div>
+        <section class="day" id="day" aria-labelledby="day-title" hidden>
+          <h2 class="h4" id="day-title">きょうの よてい</h2>
+          <ol class="day-list" id="day-list"></ol>
+        </section>
+        <p class="help">ながい はりを ゆびで まわしてみよう。みじかい はりも いっしょに うごくよ。12を こえると ごぜんと ごごが かわるよ。<br>キーボード: ← → で 1ぷん、↑ ↓ で 5ふん。</p>
+      </div>
+    </section>
+
+    <!-- よてい -->
+    <section class="panel" id="panel-yotei" role="tabpanel" aria-labelledby="tab-yotei" hidden>
+      <h2 class="h2">おうちの よてい</h2>
+      <p class="help">おうちの ひとと いっしょに いれてね（6こ まで）。いれた よていは この きかいの なかだけに のこります。</p>
+      <ol class="event-list" id="event-list"></ol>
+      <div class="empty" id="event-empty">
+        <p>まだ よていが ありません。</p>
+        <button type="button" class="btn" id="btn-starter">よくある よていを いれてみる</button>
+        <p class="help">おきる 7:00・ごはん 18:30・おふろ 19:30・ねる 20:30 が はいります。あとで なおせます。</p>
+      </div>
+      <p class="form-msg" id="list-msg" role="status" aria-live="polite"></p>
+
+      <form class="event-form" id="event-form" novalidate>
+        <h3 class="h3" id="form-title">よていを いれる</h3>
+        <fieldset class="icon-pick">
+          <legend>え</legend>
+          <div class="icon-grid" id="icon-grid"></div>
+        </fieldset>
+        <div class="field">
+          <label for="ev-name">なまえ</label>
+          <input id="ev-name" name="name" type="text" maxlength="10" autocomplete="off" placeholder="えの なまえを つかうよ">
+        </div>
+        <div class="field">
+          <label for="ev-time">じかん</label>
+          <input id="ev-time" name="time" type="time" step="60" required value="18:30">
+        </div>
+        <p class="form-msg" id="form-msg" role="status" aria-live="polite"></p>
+        <div class="row">
+          <button type="submit" class="btn btn-primary" id="btn-save">いれる</button>
+          <button type="button" class="btn" id="btn-cancel" hidden>やめる</button>
+        </div>
+      </form>
+
+      <details class="parents" id="parents">
+        <summary>おうちの かたへ</summary>
+        <p>よていと シールと 設定は この端末の ブラウザ（localStorage）にだけ 保存します。外部への送信・登録・広告は ありません。</p>
+
+        <fieldset class="settings">
+          <legend>設定</legend>
+          <label class="check"><input type="checkbox" id="set-speech"><span>「よんで」ボタン（時刻と問題を この端末の 声で 読み上げます）</span></label>
+          <p class="settings-note" id="set-speech-note"></p>
+          <label class="check"><input type="checkbox" id="set-sound"><span>正解の 音（あそぶ で 正解したとき）</span></label>
+          <label class="check"><input type="checkbox" id="set-big"><span>もじを おおきく</span></label>
+          <div class="digital-set" role="radiogroup" aria-labelledby="digital-legend">
+            <p class="digital-legend" id="digital-legend">デジタルの とけい（アナログと 見くらべる）</p>
+            <label class="pill"><input type="radio" name="digital" value="off"><span>なし</span></label>
+            <label class="pill"><input type="radio" name="digital" value="12"><span>6:30</span></label>
+            <label class="pill"><input type="radio" name="digital" value="24"><span>18:30</span></label>
+          </div>
+        </fieldset>
+
+        <section class="progress" aria-labelledby="progress-title">
+          <h3 class="h4" id="progress-title">きろく（この端末の中だけ）</h3>
+          <p id="progress-empty">まだ きろくは ありません。あそぶ で こたえると ふえます。</p>
+          <table class="progress-table" id="progress-table" hidden>
+            <thead><tr><th scope="col">もんだい</th><th scope="col">せいかい</th><th scope="col">1かいで せいかい</th></tr></thead>
+            <tbody id="progress-body"></tbody>
+          </table>
+        </section>
+
+        <div class="danger-zone">
+          <button type="button" class="btn btn-danger" id="btn-clear-stickers">シールと きろくを ぜんぶ けす</button>
+          <div class="confirm" id="clear-confirm" role="group" aria-labelledby="clear-q" hidden>
+            <p class="confirm-q" id="clear-q">シールと きろくを ぜんぶ けします。もとに もどせません。けしますか？</p>
+            <div class="row">
+              <button type="button" class="btn btn-danger" id="clear-yes">はい、けす</button>
+              <button type="button" class="btn" id="clear-no">いいえ</button>
+            </div>
+          </div>
+          <p class="form-msg" id="clear-msg" role="status" aria-live="polite"></p>
+        </div>
+      </details>
+    </section>
+
+    <!-- あそぶ（スマホ縦では 問題 → 時計 → ボタン の順に上から並ぶ） -->
+    <section class="panel panel-play" id="panel-asobu" role="tabpanel" aria-labelledby="tab-asobu" hidden>
+      <div class="play-head">
+        <div class="question" id="question" aria-live="polite">
+          <div class="q-icon" id="q-icon"></div>
+          <p class="q-lead" id="q-lead"></p>
+          <p class="q-time" id="q-time"></p>
+          <p class="q-digital digital" id="q-digital" hidden></p>
+        </div>
+        <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+        <div class="level-up" id="level-up" hidden>
+          <p id="level-up-text" role="status"></p>
+          <button type="button" class="btn btn-primary" id="btn-level-up">やってみる</button>
+        </div>
+      </div>
+      <div class="clock-area" id="clock-play"></div>
+      <div class="play-actions">
+        <div class="row until-choices" id="until-choices" role="group" aria-label="こたえを えらぶ" hidden></div>
+        <div class="row">
+          <button type="button" class="btn btn-primary btn-big" id="btn-check">できた</button>
+          <button type="button" class="btn" id="btn-next">べつの もんだい</button>
+          <button type="button" class="btn btn-say" id="say-play" hidden></button>
+        </div>
+        <p class="say-msg" id="say-play-msg" role="status" aria-live="polite"></p>
+      </div>
+      <div class="play-settings">
+        <fieldset class="choice">
+          <legend>もんだい</legend>
+          <div class="choice-row">
+            <label class="pill"><input type="radio" name="source" value="random"><span>いろいろ</span></label>
+            <label class="pill"><input type="radio" name="source" value="events"><span>よていで</span></label>
+            <label class="pill"><input type="radio" name="source" value="read"><span>なんじ？</span></label>
+            <label class="pill"><input type="radio" name="source" value="until"><span>あと なんぷん</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="choice" id="until-level-set" hidden>
+          <legend>むずかしさ</legend>
+          <div class="choice-row">
+            <label class="pill"><input type="radio" name="untilHard" value="0"><span>やさしい（55ふん まで）</span></label>
+            <label class="pill"><input type="radio" name="untilHard" value="1"><span>むずかしい（2じかん まで）</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="choice" id="level-set">
+          <legend>むずかしさ</legend>
+          <div class="choice-row" id="level-row"></div>
+        </fieldset>
+      </div>
+      <section class="stickers" aria-labelledby="sticker-title">
+        <h2 class="h3" id="sticker-title">シールちょう</h2>
+        <div class="sticker-summary" id="sticker-summary"></div>
+        <div class="medal-row" id="medal-row"></div>
+        <h3 class="h4" id="zukan-title">ずかん</h3>
+        <div class="zukan-grid" id="zukan-grid" role="img" aria-labelledby="zukan-title"></div>
+        <h3 class="h4">あたらしい シール</h3>
+        <p class="sticker-count" id="sticker-count"></p>
+        <div class="sticker-grid" id="sticker-grid"></div>
+      </section>
+    </section>
+  </main>
+
+  <p class="save-warn" id="save-warn" role="alert" hidden>この きかいでは ほぞん できないみたい。とじると きえます。</p>
+  <noscript><p class="save-warn">JavaScript を オンに してください。</p></noscript>
+</body>
+</html>
